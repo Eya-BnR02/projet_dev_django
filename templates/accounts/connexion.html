@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Connexion — RecrutIA{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-5">
+        <div class="card p-4">
+            <h3 class="mb-3">Connexion</h3>
+            <form method="post" novalidate>
+                {% csrf_token %}
+                <div class="mb-3">
+                    <label class="form-label">Nom d'utilisateur</label>
+                    {{ form.username }}
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Mot de passe</label>
+                    {{ form.password }}
+                </div>
+                {% if form.errors %}
+                    <div class="text-danger small mb-3">Identifiants incorrects. Réessayez.</div>
+                {% endif %}
+                <button type="submit" class="btn btn-primary w-100">Se connecter</button>
+            </form>
+            <p class="mt-3 mb-0 text-center">
+                Pas encore de compte ? <a href="{% url 'accounts:inscription' %}">Inscrivez-vous</a>
+            </p>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}{{ offre.titre }} — RecrutIA{% endblock %}
+{% block content %}
+<div class="card p-4">
+    <div class="d-flex justify-content-between align-items-start">
+        <div>
+            <h2>{{ offre.titre }}</h2>
+            <p class="text-muted">
+                {{ offre.recruteur.recruteur_profile.entreprise }} · {{ offre.type_contrat }}
+                {% if offre.localisation %} · {{ offre.localisation }}{% endif %}
+            </p>
+        </div>
+        {% if user == offre.recruteur %}
+            <div class="d-flex gap-2">
+                <a href="{% url 'offres:modifier' offre.pk %}" class="btn btn-outline-secondary btn-sm">Modifier</a>
+                <a href="{% url 'offres:supprimer' offre.pk %}" class="btn btn-outline-danger btn-sm">Supprimer</a>
+                <a href="{% url 'candidatures:par_offre' offre.pk %}" class="btn btn-primary btn-sm">Voir les candidats</a>
+            </div>
+        {% endif %}
+    </div>
+
+    <hr>
+    <h5>Description du poste</h5>
+    <p style="white-space: pre-line;">{{ offre.description }}</p>
+
+    <h5>Compétences requises</h5>
+    <div class="mb-3">
+        {% for competence in offre.liste_competences %}
+            <span class="competence-badge">{{ competence }}</span>
+        {% endfor %}
+    </div>
+
+    {% if user.is_candidat %}
+        <hr>
+        {% if deja_postule %}
+            <p class="text-success mb-0">✓ Vous avez déjà postulé à cette offre.</p>
+        {% else %}
+            <form method="post" action="{% url 'candidatures:postuler' offre.pk %}">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-primary">Postuler à cette offre</button>
+            </form>
+            <p class="form-text">Après votre candidature, 10 questions générées par l'IA vous seront posées.</p>
+        {% endif %}
+    {% endif %}
+</div>
+{% endblock %}

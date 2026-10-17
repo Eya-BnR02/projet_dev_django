@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% block title %}Candidature de {{ candidature.candidat }}{% endblock %}
+{% block content %}
+<div class="row g-4">
+    <div class="col-md-5">
+        <div class="card p-4">
+            <h4>{{ candidature.candidat.get_full_name|default:candidature.candidat.username }}</h4>
+            <p class="text-muted mb-1">{{ candidature.candidat.email }}</p>
+            {% with profil=candidature.candidat.candidat_profile %}
+                <p class="mb-1">{{ profil.telephone }}</p>
+                <p class="mb-2">{{ profil.formation }}</p>
+                <p class="small">{{ profil.bio }}</p>
+                <div class="mb-2">
+                    {% for competence in profil.liste_competences %}
+                        <span class="competence-badge">{{ competence }}</span>
+                    {% endfor %}
+                </div>
+                {% if profil.cv %}
+                    <a href="{{ profil.cv.url }}" target="_blank" class="btn btn-sm btn-outline-secondary">Télécharger le CV</a>
+                {% endif %}
+            {% endwith %}
+
+            <hr>
+            <h6>Décision</h6>
+            <form method="post">
+                {% csrf_token %}
+                <select name="statut" class="form-control mb-2">
+                    {% for valeur, libelle in candidature.Statut.choices %}
+                        <option value="{{ valeur }}" {% if candidature.statut == valeur %}selected{% endif %}>{{ libelle }}</option>
+                    {% endfor %}
+                </select>
+                <button type="submit" class="btn btn-primary w-100">Mettre à jour le statut</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="col-md-7">
+        {% if note_ia %}
+            <div class="card p-4 mb-3">
+                <div class="d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">Note IA</h5>
+                    <span class="badge badge-note {% if note_ia.note_globale >= 70 %}bg-success{% elif note_ia.note_globale >= 45 %}bg-warning text-dark{% else %}bg-danger{% endif %}">
+                        {{ note_ia.note_globale }}/100
+                    </span>
+                </div>
+                <p class="mt-3 mb-2">{{ note_ia.resume }}</p>
+                <div class="row text-center mt-3">
+                    <div class="col-4">
+                        <div class="fw-bold">{{ note_ia.details.competences_techniques }}/10</div>
+                        <div class="small text-muted">Compétences techniques</div>
+                    </div>
+                    <div class="col-4">
+                        <div class="fw-bold">{{ note_ia.details.communication }}/10</div>
+                        <div class="small text-muted">Communication</div>
+                    </div>
+                    <div class="col-4">
+                        <div class="fw-bold">{{ note_ia.details.motivation }}/10</div>
+                        <div class="small text-muted">Motivation</div>
+                    </div>
+                </div>
+            </div>
+        {% else %}
+            <div class="alert alert-info">Le candidat n'a pas encore répondu à toutes les questions.</div>
+        {% endif %}
+
+        <div class="card p-4">
+            <h5 class="mb-3">Réponses au questionnaire IA</h5>
+            {% for reponse in reponses %}
+                <div class="mb-3">
+                    <p class="fw-semibold mb-1">{{ forloop.counter }}. {{ reponse.question.texte }}</p>
+                    <p class="text-muted">{{ reponse.texte }}</p>
+                </div>
+            {% empty %}
+                <p class="text-muted">Aucune réponse pour le moment.</p>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}
