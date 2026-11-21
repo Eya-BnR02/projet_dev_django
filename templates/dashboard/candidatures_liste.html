@@ -1,0 +1,55 @@
+{% extends "dashboard/base_dashboard.html" %}
+{% block panneau %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2 class="mb-0">Candidatures <span class="text-muted fs-6">({{ page_obj.paginator.count }})</span></h2>
+</div>
+
+<form method="get" class="row g-2 mb-3">
+    <div class="col-md-4"><input type="search" name="q" value="{{ q }}" class="form-control" placeholder="Rechercher (candidat, offre)"></div>
+    <div class="col-md-3">
+        <select name="offre" class="form-select">
+            <option value="">Toutes les offres</option>
+            {% for o in offres %}<option value="{{ o.pk }}" {% if offre_filtre == o.pk|stringformat:"s" %}selected{% endif %}>{{ o.titre }}</option>{% endfor %}
+        </select>
+    </div>
+    <div class="col-md-3">
+        <select name="statut" class="form-select">
+            <option value="">Tous les statuts</option>
+            {% for valeur, libelle in statuts %}<option value="{{ valeur }}" {% if statut == valeur %}selected{% endif %}>{{ libelle }}</option>{% endfor %}
+        </select>
+    </div>
+    <div class="col-md-2 d-flex gap-2">
+        <button class="btn btn-outline-primary flex-fill">Filtrer</button>
+        <a href="{% url 'dashboard:candidatures' %}" class="btn btn-outline-secondary">✕</a>
+    </div>
+</form>
+
+<div class="table-responsive">
+    <table class="table bg-white shadow-sm align-middle mb-3">
+        <thead><tr><th>Candidat</th><th>Offre</th><th>Statut</th><th>Matching</th><th>Note IA</th><th>Date</th><th class="text-end">Actions</th></tr></thead>
+        <tbody>
+        {% for c in candidatures %}
+            <tr>
+                <td>{{ c.candidat.get_full_name|default:c.candidat.username }}<div class="small text-muted">@{{ c.candidat.username }}</div></td>
+                <td>{{ c.offre.titre }}</td>
+                <td><span class="badge {% if c.statut == 'retenue' %}bg-success{% elif c.statut == 'refusee' %}bg-danger{% elif c.statut == 'evaluee' %}bg-primary{% else %}bg-secondary{% endif %}">{{ c.get_statut_display }}</span></td>
+                <td>
+                    {% if c.score_matching is not None %}
+                        <span class="badge {% if c.score_matching >= 70 %}bg-success{% elif c.score_matching >= 45 %}bg-warning text-dark{% else %}bg-danger{% endif %}">{{ c.score_matching|floatformat:0 }}/100</span>
+                    {% else %}<span class="text-muted">—</span>{% endif %}
+                </td>
+                <td>{% if c.note_ia %}{{ c.note_ia.note_globale|floatformat:0 }}/100{% else %}<span class="text-muted">—</span>{% endif %}</td>
+                <td>{{ c.date_candidature|date:"d/m/Y" }}</td>
+                <td class="text-end text-nowrap">
+                    <a href="{% url 'dashboard:candidature_modifier' c.pk %}" class="btn btn-sm btn-outline-primary">Statut</a>
+                    <a href="{% url 'dashboard:candidature_supprimer' c.pk %}" class="btn btn-sm btn-outline-danger">Supprimer</a>
+                </td>
+            </tr>
+        {% empty %}
+            <tr><td colspan="7" class="text-center text-muted py-4">Aucune candidature trouvée.</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% include "dashboard/_pagination.html" %}
+{% endblock %}

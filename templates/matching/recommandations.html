@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Offres recommandées{% endblock %}
+{% block content %}
+<h2 class="mb-1">Offres recommandées pour vous</h2>
+<p class="text-muted mb-4">Classées selon la correspondance entre votre profil / CV et chaque offre.</p>
+
+{% if profil_vide %}
+<div class="alert alert-warning">
+    Votre profil est presque vide : ajoutez votre CV (PDF) et vos compétences pour obtenir des recommandations pertinentes.
+    <a href="{% url 'accounts:modifier_profil_candidat' %}" class="alert-link">Compléter mon profil</a>
+</div>
+{% endif %}
+
+{% if scores %}
+<div class="row g-3">
+    {% for m in scores %}
+    <div class="col-md-6">
+        <div class="card shadow-sm h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-start">
+                    <h5 class="card-title mb-1">{{ m.offre.titre }}</h5>
+                    <span class="badge {% if m.score >= 70 %}bg-success{% elif m.score >= 45 %}bg-warning text-dark{% else %}bg-danger{% endif %}">{{ m.score|floatformat:0 }}/100</span>
+                </div>
+                <p class="text-muted small mb-2">{{ m.offre.get_type_contrat_display }}{% if m.offre.localisation %} · {{ m.offre.localisation }}{% endif %}</p>
+                {% if m.competences_manquantes %}
+                <p class="small mb-2">À renforcer :
+                    {% for c in m.competences_manquantes %}<span class="badge bg-secondary me-1">{{ c }}</span>{% endfor %}
+                </p>
+                {% endif %}
+                <a href="{{ m.offre.get_absolute_url }}" class="btn btn-sm btn-primary">Voir l'offre</a>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="alert alert-info">Aucune offre ouverte pour le moment.</div>
+{% endif %}
+{% endblock %}

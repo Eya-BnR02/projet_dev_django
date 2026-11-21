@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Administration — RecrutIA{% endblock %}
+{% block content %}
+{% with nom=request.resolver_match.url_name %}
+<div class="row g-4">
+    <div class="col-lg-2">
+        <div class="list-group shadow-sm">
+            <a href="{% url 'dashboard:accueil' %}" class="list-group-item list-group-item-action {% if nom == 'accueil' %}active{% endif %}">Statistiques</a>
+            <a href="{% url 'dashboard:utilisateurs' %}" class="list-group-item list-group-item-action {% if 'utilisateur' in nom %}active{% endif %}">Utilisateurs</a>
+            <a href="{% url 'dashboard:offres' %}" class="list-group-item list-group-item-action {% if 'offre' in nom %}active{% endif %}">Offres</a>
+            <a href="{% url 'dashboard:candidatures' %}" class="list-group-item list-group-item-action {% if 'candidature' in nom %}active{% endif %}">Candidatures</a>
+            {% if user.is_superuser %}
+            <a href="{% url 'admin:index' %}" class="list-group-item list-group-item-action text-muted">Admin Django ↗</a>
+            {% endif %}
+        </div>
+    </div>
+    <div class="col-lg-10">
+        {% block panneau %}{% endblock %}
+    </div>
+</div>
+{% endwith %}
+{% endblock %}
