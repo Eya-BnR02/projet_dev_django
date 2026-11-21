@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}Mes entretiens — RecrutIA{% endblock %}
+{% block content %}
+<h2 class="mb-4">Mes entretiens vidéo</h2>
+
+{% if entretiens %}
+    <div class="table-responsive">
+        <table class="table bg-white shadow-sm align-middle">
+            <thead>
+                <tr>
+                    <th>Offre</th>
+                    <th>{% if user.is_recruteur %}Candidat{% else %}Entreprise{% endif %}</th>
+                    <th>Date prévue</th>
+                    <th>Statut</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for e in entretiens %}
+                <tr>
+                    <td>{{ e.candidature.offre.titre }}</td>
+                    <td>
+                        {% if user.is_recruteur %}
+                            {{ e.candidature.candidat.get_full_name|default:e.candidature.candidat.username }}
+                        {% else %}
+                            {{ e.candidature.offre.recruteur.recruteur_profile.entreprise }}
+                        {% endif %}
+                    </td>
+                    <td>{{ e.date_prevue|date:"d/m/Y H:i" }}</td>
+                    <td>
+                        <span class="badge {% if e.statut == 'termine' %}bg-secondary{% elif e.statut == 'en_cours' %}bg-success{% else %}bg-info text-dark{% endif %}">
+                            {{ e.get_statut_display }}
+                        </span>
+                    </td>
+                    <td class="text-end">
+                        {% if e.statut != 'termine' %}
+                            <a href="{% url 'entretiens:salle' e.room_id %}" class="btn btn-sm btn-primary">Rejoindre</a>
+                        {% endif %}
+                        {% if user.is_recruteur and e.enregistrement %}
+                            <a href="{% url 'entretiens:enregistrement_voir' e.room_id %}" target="_blank" class="btn btn-sm btn-outline-secondary">Voir l'enregistrement</a>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+{% else %}
+    <p class="text-muted">Aucun entretien pour le moment.</p>
+{% endif %}
+{% endblock %}

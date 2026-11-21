@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}Mon tableau de bord — RecrutIA{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2>Bonjour {{ user.first_name|default:user.username }} 👋</h2>
+    <a href="{% url 'offres:liste' %}" class="btn btn-primary">Voir les offres</a>
+</div>
+
+<h5 class="mb-3">Mes candidatures</h5>
+
+{% if candidatures %}
+    <div class="table-responsive">
+        <table class="table bg-white shadow-sm">
+            <thead>
+                <tr>
+                    <th>Offre</th>
+                    <th>Entreprise</th>
+                    <th>Statut</th>
+                    <th>Date</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for candidature in candidatures %}
+                <tr>
+                    <td>{{ candidature.offre.titre }}</td>
+                    <td>{{ candidature.offre.recruteur.recruteur_profile.entreprise }}</td>
+                    <td>
+                        <span class="badge
+                            {% if candidature.statut == 'retenue' %}bg-success
+                            {% elif candidature.statut == 'refusee' %}bg-danger
+                            {% elif candidature.statut == 'evaluee' %}bg-info text-dark
+                            {% else %}bg-secondary{% endif %}">
+                            {{ candidature.get_statut_display }}
+                        </span>
+                    </td>
+                    <td>{{ candidature.date_candidature|date:"d/m/Y" }}</td>
+                    <td>
+                        {% if candidature.statut == 'en_cours' %}
+                            <a href="{% url 'candidatures:repondre' candidature.pk %}" class="btn btn-sm btn-outline-primary">Répondre aux questions</a>
+                        {% else %}
+                            <a href="{% url 'offres:detail' candidature.offre.pk %}" class="btn btn-sm btn-outline-secondary">Voir l'offre</a>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+{% else %}
+    <p class="text-muted">Vous n'avez pas encore postulé. <a href="{% url 'offres:liste' %}">Parcourir les offres</a>.</p>
+{% endif %}
+{% endblock %}
