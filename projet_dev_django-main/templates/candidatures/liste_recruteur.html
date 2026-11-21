@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}Candidats — {{ offre.titre }}{% endblock %}
+{% block content %}
+<h2 class="mb-1">Candidats pour « {{ offre.titre }} »</h2>
+<p class="text-muted mb-4">Triés par note IA décroissante.</p>
+
+{% if candidatures %}
+    <div class="table-responsive">
+        <table class="table bg-white shadow-sm align-middle">
+            <thead>
+                <tr>
+                    <th>Candidat</th>
+                    <th>Note IA</th>
+                    <th>Statut</th>
+                    <th>Date de candidature</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for candidature in candidatures %}
+                <tr>
+                    <td>{{ candidature.candidat.get_full_name|default:candidature.candidat.username }}</td>
+                    <td>
+                        {% if candidature.note_ia %}
+                            <span class="badge badge-note {% if candidature.note_ia.note_globale >= 70 %}bg-success{% elif candidature.note_ia.note_globale >= 45 %}bg-warning text-dark{% else %}bg-danger{% endif %}">
+                                {{ candidature.note_ia.note_globale }}/100
+                            </span>
+                        {% else %}
+                            <span class="text-muted">En attente de réponses</span>
+                        {% endif %}
+                    </td>
+                    <td>{{ candidature.get_statut_display }}</td>
+                    <td>{{ candidature.date_candidature|date:"d/m/Y" }}</td>
+                    <td><a href="{% url 'candidatures:detail' candidature.pk %}" class="btn btn-sm btn-primary">Voir le détail</a></td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+{% else %}
+    <p class="text-muted">Aucune candidature reçue pour cette offre pour le moment.</p>
+{% endif %}
+{% endblock %}
