@@ -2,7 +2,8 @@
 {% block title %}Candidats — {{ offre.titre }}{% endblock %}
 {% block content %}
 <h2 class="mb-1">Candidats pour « {{ offre.titre }} »</h2>
-<p class="text-muted mb-4">Triés par note IA décroissante.</p>
+<p class="text-muted mb-2">Triés par note IA décroissante.</p>
+<a href="{% url 'matching:classement_offre' offre.pk %}" class="btn btn-outline-primary mb-4">Voir le classement matching CV / offre</a>
 
 {% if candidatures %}
     <div class="table-responsive">
