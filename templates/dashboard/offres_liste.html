@@ -1,0 +1,46 @@
+{% extends "dashboard/base_dashboard.html" %}
+{% block panneau %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2 class="mb-0">Offres <span class="text-muted fs-6">({{ page_obj.paginator.count }})</span></h2>
+    <a href="{% url 'dashboard:offre_creer' %}" class="btn btn-primary">+ Nouvelle offre</a>
+</div>
+
+<form method="get" class="row g-2 mb-3">
+    <div class="col-md-6"><input type="search" name="q" value="{{ q }}" class="form-control" placeholder="Rechercher (titre, recruteur, entreprise)"></div>
+    <div class="col-md-3">
+        <select name="statut" class="form-select">
+            <option value="">Tous les statuts</option>
+            {% for valeur, libelle in statuts %}<option value="{{ valeur }}" {% if statut == valeur %}selected{% endif %}>{{ libelle }}</option>{% endfor %}
+        </select>
+    </div>
+    <div class="col-md-3 d-flex gap-2">
+        <button class="btn btn-outline-primary flex-fill">Filtrer</button>
+        <a href="{% url 'dashboard:offres' %}" class="btn btn-outline-secondary">Réinitialiser</a>
+    </div>
+</form>
+
+<div class="table-responsive">
+    <table class="table bg-white shadow-sm align-middle mb-3">
+        <thead><tr><th>Offre</th><th>Recruteur</th><th>Contrat</th><th>Statut</th><th>Candidatures</th><th>Publiée le</th><th class="text-end">Actions</th></tr></thead>
+        <tbody>
+        {% for o in offres %}
+            <tr>
+                <td>{{ o.titre }}{% if o.localisation %}<div class="small text-muted">{{ o.localisation }}</div>{% endif %}</td>
+                <td>{{ o.recruteur.recruteur_profile.entreprise|default:o.recruteur.username }}<div class="small text-muted">@{{ o.recruteur.username }}</div></td>
+                <td>{{ o.get_type_contrat_display }}</td>
+                <td>{% if o.statut == "ouverte" %}<span class="badge bg-success">Ouverte</span>{% else %}<span class="badge bg-secondary">Fermée</span>{% endif %}</td>
+                <td><a href="{% url 'dashboard:candidatures' %}?offre={{ o.pk }}">{{ o.nb_candidatures }}</a></td>
+                <td>{{ o.date_publication|date:"d/m/Y" }}</td>
+                <td class="text-end text-nowrap">
+                    <a href="{% url 'dashboard:offre_modifier' o.pk %}" class="btn btn-sm btn-outline-primary">Modifier</a>
+                    <a href="{% url 'dashboard:offre_supprimer' o.pk %}" class="btn btn-sm btn-outline-danger">Supprimer</a>
+                </td>
+            </tr>
+        {% empty %}
+            <tr><td colspan="7" class="text-center text-muted py-4">Aucune offre trouvée.</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% include "dashboard/_pagination.html" %}
+{% endblock %}

@@ -1,0 +1,15 @@
+{% extends "dashboard/base_dashboard.html" %}
+{% block panneau %}
+<h2 class="mb-4">{{ titre }}</h2>
+<div class="card p-4" style="max-width: 640px;">
+    <p>Confirmer la suppression de <strong>{{ object }}</strong> ?</p>
+    <div class="alert alert-warning">{{ avertissement }} Cette action est définitive.</div>
+    <form method="post">
+        {% csrf_token %}
+        <div class="d-flex gap-2">
+            <button type="submit" class="btn btn-danger">Oui, supprimer</button>
+            <a href="{{ retour }}" class="btn btn-outline-secondary">Annuler</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

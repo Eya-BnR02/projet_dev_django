@@ -1,0 +1,93 @@
+{% extends "dashboard/base_dashboard.html" %}
+{% load static %}
+{% block panneau %}
+<h2 class="mb-4">Tableau de bord administrateur</h2>
+
+<div class="row g-3 mb-4">
+    <div class="col-6 col-md-3"><div class="card p-3 h-100"><div class="text-muted small">Candidats</div><div class="fs-2 fw-bold">{{ nb_candidats }}</div></div></div>
+    <div class="col-6 col-md-3"><div class="card p-3 h-100"><div class="text-muted small">Recruteurs</div><div class="fs-2 fw-bold">{{ nb_recruteurs }}</div></div></div>
+    <div class="col-6 col-md-3"><div class="card p-3 h-100"><div class="text-muted small">Offres (ouvertes)</div><div class="fs-2 fw-bold">{{ nb_offres }} <span class="fs-6 text-muted">({{ nb_offres_ouvertes }})</span></div></div></div>
+    <div class="col-6 col-md-3"><div class="card p-3 h-100"><div class="text-muted small">Candidatures</div><div class="fs-2 fw-bold">{{ nb_candidatures }}</div></div></div>
+    <div class="col-6 col-md-3"><div class="card p-3 h-100"><div class="text-muted small">Matching CV / offre moyen</div><div class="fs-2 fw-bold">{% if match_moyen is not None %}{{ match_moyen|floatformat:0 }}<span class="fs-6 text-muted">/100</span>{% else %}—{% endif %}</div></div></div>
+    <div class="col-6 col-md-3"><div class="card p-3 h-100"><div class="text-muted small">Note IA (questionnaire) moyenne</div><div class="fs-2 fw-bold">{% if note_ia_moyenne is not None %}{{ note_ia_moyenne|floatformat:0 }}<span class="fs-6 text-muted">/100</span>{% else %}—{% endif %}</div></div></div>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-lg-8">
+        <div class="card p-3 h-100">
+            <h6>Activité des {{ donnees_graphiques.jours|length }} derniers jours</h6>
+            <canvas id="graphe-activite" height="110"></canvas>
+        </div>
+    </div>
+    <div class="col-lg-4">
+        <div class="card p-3 h-100">
+            <h6>Candidatures par statut</h6>
+            <canvas id="graphe-statuts"></canvas>
+        </div>
+    </div>
+</div>
+
+<div class="row g-3">
+    <div class="col-lg-6">
+        <div class="card p-3 h-100">
+            <h6>Offres les plus demandées</h6>
+            {% if top_offres %}
+            <canvas id="graphe-offres" height="140"></canvas>
+            {% else %}
+            <p class="text-muted mb-0">Aucune candidature pour le moment.</p>
+            {% endif %}
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="card p-3 h-100">
+            <h6>Derniers inscrits</h6>
+            <ul class="list-group list-group-flush">
+                {% for u in derniers_inscrits %}
+                <li class="list-group-item d-flex justify-content-between px-0">
+                    <span>{{ u.get_full_name|default:u.username }} <span class="text-muted small">{{ u.get_user_type_display|default:"admin" }}</span></span>
+                    <span class="text-muted small">{{ u.date_joined|date:"d/m/Y" }}</span>
+                </li>
+                {% empty %}
+                <li class="list-group-item px-0 text-muted">Aucun utilisateur.</li>
+                {% endfor %}
+            </ul>
+        </div>
+    </div>
+</div>
+
+{{ donnees_graphiques|json_script:"donnees-graphiques" }}
+<script src="{% static 'vendor/chartjs/chart.umd.js' %}"></script>
+<script>
+(function () {
+    if (typeof Chart === "undefined") { return; }
+    var d = JSON.parse(document.getElementById("donnees-graphiques").textContent);
+    var options = { responsive: true, plugins: { legend: { position: "bottom" } } };
+    var entiers = { ticks: { precision: 0 }, beginAtZero: true };
+
+    new Chart(document.getElementById("graphe-activite"), {
+        type: "line",
+        data: { labels: d.jours, datasets: [
+            { label: "Inscriptions", data: d.inscriptions, borderColor: "#0d6efd", backgroundColor: "#0d6efd33", tension: 0.3, fill: true },
+            { label: "Candidatures", data: d.candidatures, borderColor: "#198754", backgroundColor: "#19875433", tension: 0.3, fill: true }
+        ] },
+        options: Object.assign({}, options, { scales: { y: entiers } })
+    });
+
+    new Chart(document.getElementById("graphe-statuts"), {
+        type: "doughnut",
+        data: { labels: d.statuts.labels, datasets: [{ data: d.statuts.valeurs,
+            backgroundColor: ["#6c757d", "#0d6efd", "#198754", "#dc3545"] }] },
+        options: options
+    });
+
+    var offres = document.getElementById("graphe-offres");
+    if (offres) {
+        new Chart(offres, {
+            type: "bar",
+            data: { labels: d.top_offres.labels, datasets: [{ label: "Candidatures", data: d.top_offres.valeurs, backgroundColor: "#0d6efd" }] },
+            options: { indexAxis: "y", plugins: { legend: { display: false } }, scales: { x: entiers } }
+        });
+    }
+})();
+</script>
+{% endblock %}

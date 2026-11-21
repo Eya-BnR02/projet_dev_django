@@ -43,6 +43,8 @@ INSTALLED_APPS = [
     "accounts",
     "offres",
     "candidatures",
+    "matching",
+    "dashboard",
 ]
 
 MIDDLEWARE = [

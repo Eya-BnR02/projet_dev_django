@@ -20,6 +20,8 @@
                 {% endif %}
             {% endwith %}
 
+            <a href="{% url 'matching:classement_offre' candidature.offre.pk %}" class="btn btn-sm btn-outline-primary mt-2">Score de matching CV / offre</a>
+
             <hr>
             <h6>Décision</h6>
             <form method="post">

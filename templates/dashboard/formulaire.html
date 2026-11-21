@@ -1,0 +1,29 @@
+{% extends "dashboard/base_dashboard.html" %}
+{% block panneau %}
+<h2 class="mb-4">{{ titre }}</h2>
+<div class="card p-4" style="max-width: 720px;">
+    <form method="post" novalidate>
+        {% csrf_token %}
+        {% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors }}</div>{% endif %}
+        {% for champ in form %}
+        <div class="mb-3">
+            {% if champ.field.widget.input_type == "checkbox" %}
+                <div class="form-check">
+                    {{ champ }}
+                    <label class="form-check-label" for="{{ champ.id_for_label }}">{{ champ.label }}</label>
+                </div>
+            {% else %}
+                <label class="form-label" for="{{ champ.id_for_label }}">{{ champ.label }}</label>
+                {{ champ }}
+            {% endif %}
+            {% if champ.help_text %}<div class="form-text">{{ champ.help_text|safe }}</div>{% endif %}
+            {% for erreur in champ.errors %}<div class="text-danger small">{{ erreur }}</div>{% endfor %}
+        </div>
+        {% endfor %}
+        <div class="d-flex gap-2">
+            <button type="submit" class="btn btn-primary">Enregistrer</button>
+            <a href="{{ retour }}" class="btn btn-outline-secondary">Annuler</a>
+        </div>
+    </form>
+</div>
+{% endblock %}
