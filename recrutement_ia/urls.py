@@ -14,6 +14,7 @@ urlpatterns = [
     path("comptes/", include("accounts.urls")),
     path("offres/", include("offres.urls")),
     path("candidatures/", include("candidatures.urls")),
+    path("matching/", include("matching.urls")),
 ]
 
 if settings.DEBUG:

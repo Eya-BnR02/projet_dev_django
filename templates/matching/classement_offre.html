@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}Matching — {{ offre.titre }}{% endblock %}
+{% block content %}
+<h2 class="mb-1">Matching CV / offre — « {{ offre.titre }} »</h2>
+<p class="text-muted mb-4">
+    Candidats classés par score de correspondance entre leur CV/profil et l'offre.
+    Score indicatif : la décision finale revient au recruteur.
+</p>
+
+{% if lignes %}
+<div class="table-responsive">
+    <table class="table bg-white shadow-sm align-middle">
+        <thead>
+            <tr>
+                <th>#</th>
+                <th>Candidat</th>
+                <th style="min-width: 180px;">Score</th>
+                <th>Compétences trouvées</th>
+                <th>Compétences manquantes</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for ligne in lignes %}
+            {% with match=ligne.match %}
+            <tr>
+                <td>{{ forloop.counter }}</td>
+                <td>
+                    {{ ligne.candidature.candidat.get_full_name|default:ligne.candidature.candidat.username }}
+                    {% if not match.details.cv_utilise %}
+                        <div class="small text-muted">CV non lu (profil uniquement)</div>
+                    {% endif %}
+                </td>
+                <td>
+                    <div class="progress" role="progressbar" aria-valuenow="{{ match.score|floatformat:0 }}" aria-valuemin="0" aria-valuemax="100">
+                        <div class="progress-bar {% if match.score >= 70 %}bg-success{% elif match.score >= 45 %}bg-warning{% else %}bg-danger{% endif %}"
+                             style="width: {{ match.score|stringformat:'.0f' }}%">{{ match.score|floatformat:0 }}/100</div>
+                    </div>
+                </td>
+                <td>
+                    {% for c in match.competences_trouvees %}<span class="badge bg-success me-1">{{ c }}</span>{% empty %}<span class="text-muted">—</span>{% endfor %}
+                </td>
+                <td>
+                    {% for c in match.competences_manquantes %}<span class="badge bg-secondary me-1">{{ c }}</span>{% empty %}<span class="text-muted">—</span>{% endfor %}
+                </td>
+                <td><a href="{% url 'candidatures:detail' ligne.candidature.pk %}" class="btn btn-sm btn-primary">Détail</a></td>
+            </tr>
+            {% endwith %}
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% else %}
+<div class="alert alert-info">Aucun candidat n'a encore postulé à cette offre.</div>
+{% endif %}
+
+<a href="{% url 'candidatures:par_offre' offre.pk %}" class="btn btn-outline-secondary">Retour aux candidatures</a>
+{% endblock %}
