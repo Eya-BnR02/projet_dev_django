@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block title %}Mon profil — RecrutIA{% endblock %}
+{% block content %}
+<div class="row justify-content-center"><div class="col-lg-8">
+    <div class="ri-card p-4 mb-3">
+        <div class="d-flex align-items-center gap-3 flex-wrap">
+            <div class="ri-avatar">{{ user.first_name|slice:":1" }}{{ user.last_name|slice:":1" }}</div>
+            <div class="flex-grow-1">
+                <h1 class="h4 mb-1">{{ user.get_full_name|default:user.username }}</h1>
+                <span class="ri-pill ri-pill-confirme">{{ user.get_user_type_display|default:"Compte" }}</span>
+                {% if user.is_recruteur %}<span class="text-muted ms-1">{{ user.recruteur_profile.entreprise }}</span>{% endif %}
+            </div>
+            <a href="{% url 'accounts:modifier_profil' %}" class="btn btn-primary btn-sm">✏️ Modifier</a>
+        </div>
+        <hr>
+        <dl class="row mb-0">
+            <dt class="col-sm-3">Identifiant</dt><dd class="col-sm-9">{{ user.username }}</dd>
+            <dt class="col-sm-3">E-mail</dt>
+            <dd class="col-sm-9">{{ user.email }}
+                {% if user.email_verifie %}<span class="ri-pill ri-pill-confirme ms-1">✔ confirmé</span>
+                {% else %}<span class="ri-pill ri-pill-propose ms-1">non confirmé</span> <a class="small" href="{% url 'accounts:renvoyer_verification' %}">renvoyer le lien</a>{% endif %}
+            </dd>
+            <dt class="col-sm-3">Téléphone</dt>
+            <dd class="col-sm-9">{{ user.telephone|default:"—" }}
+                {% if user.telephone_verifie %}<span class="ri-pill ri-pill-confirme ms-1">✔ vérifié</span>
+                {% else %}<span class="ri-pill ri-pill-propose ms-1">non vérifié</span> <a class="small" href="{% url 'accounts:telephone' %}">vérifier</a>{% endif %}
+            </dd>
+        </dl>
+    </div>
+
+    {% if user.is_candidat %}
+    {% with p=user.candidat_profile %}
+    <div class="ri-card p-4 mb-3">
+        <h2 class="h6 text-uppercase text-muted">Profil candidat</h2>
+        <p class="mb-2">{{ p.bio|default:"Aucune présentation pour le moment."|linebreaksbr }}</p>
+        <p class="mb-2"><strong>Formation :</strong> {{ p.formation|default:"—" }}</p>
+        <div class="mb-2">{% for c in p.liste_competences %}<span class="competence-badge">{{ c }}</span> {% empty %}<span class="text-muted">Aucune compétence renseignée.</span>{% endfor %}</div>
+        {% if p.cv %}<a href="{{ p.cv.url }}" target="_blank" class="btn btn-outline-secondary btn-sm">📄 Voir mon CV</a>{% else %}<span class="text-muted small">Aucun CV déposé.</span>{% endif %}
+    </div>
+    {% endwith %}
+    {% elif user.is_recruteur %}
+    {% with p=user.recruteur_profile %}
+    <div class="ri-card p-4 mb-3">
+        <h2 class="h6 text-uppercase text-muted">Entreprise</h2>
+        <p class="mb-1"><strong>{{ p.entreprise }}</strong>{% if p.secteur %} · {{ p.secteur }}{% endif %}</p>
+        {% if p.site_web %}<p class="mb-2"><a href="{{ p.site_web }}" target="_blank" rel="noopener">{{ p.site_web }}</a></p>{% endif %}
+        <p class="mb-0">{{ p.description|default:"Aucune description."|linebreaksbr }}</p>
+    </div>
+    {% endwith %}
+    {% endif %}
+
+    <div class="ri-card p-4">
+        <h2 class="h6 text-uppercase text-muted">Sécurité</h2>
+        <div class="d-flex flex-wrap gap-2">
+            <a href="{% url 'accounts:mdp_changer' %}" class="btn btn-outline-secondary btn-sm">🔑 Changer mon mot de passe</a>
+            <a href="{% url 'accounts:supprimer_compte' %}" class="btn btn-outline-danger btn-sm">Supprimer mon compte</a>
+        </div>
+    </div>
+</div></div>
+{% endblock %}

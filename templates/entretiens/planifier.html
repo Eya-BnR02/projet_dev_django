@@ -1,26 +1,72 @@
 {% extends "base.html" %}
-{% block title %}Planifier un entretien — RecrutIA{% endblock %}
+{% load static %}
+{% block title %}{% if modification %}Reprogrammer{% else %}Planifier{% endif %} un entretien — RecrutIA{% endblock %}
 {% block content %}
-<div class="row justify-content-center">
-    <div class="col-md-6">
-        <div class="card p-4">
-            <h4 class="mb-1">Planifier un entretien vidéo</h4>
-            <p class="text-muted">
-                {{ candidature.candidat.get_full_name|default:candidature.candidat.username }}
-                — {{ candidature.offre.titre }}
-            </p>
-            <form method="post">
-                {% csrf_token %}
-                <div class="mb-3">
-                    <label class="form-label" for="{{ form.date_prevue.id_for_label }}">{{ form.date_prevue.label }}</label>
-                    {{ form.date_prevue }}
-                    {% for erreur in form.date_prevue.errors %}
-                        <div class="text-danger small">{{ erreur }}</div>
+{% if candidats %}
+<a href="{% url 'entretiens:calendrier' %}" class="small text-decoration-none">← Retour au calendrier</a>
+<h1 class="h3 mt-2">Nouvel entretien</h1>
+<p class="text-muted">Choisissez le candidat, puis un créneau (les créneaux suggérés tiennent compte de vos disponibilités et de celles du candidat).</p>
+{% else %}
+<a href="{% url 'candidatures:detail' candidature.pk %}" class="small text-decoration-none">← Retour à la candidature</a>
+<h1 class="h3 mt-2">{% if modification %}Reprogrammer l'entretien{% else %}Planifier un entretien{% endif %}</h1>
+<p class="text-muted">
+    {{ candidature.candidat.get_full_name|default:candidature.candidat.username }} · {{ candidature.offre.titre }}
+</p>
+{% endif %}
+
+<div class="row g-4"
+     id="planif" data-api="{% url 'entretiens:suggestions' %}" data-candidature="{{ candidature.pk|default:'' }}"
+     data-exclure="{{ entretien.pk|default:'' }}">
+    <div class="col-lg-7">
+        <form method="post" class="ri-card p-4" novalidate>
+            {% csrf_token %}
+            {{ form.non_field_errors }}
+            {% if candidats %}
+            <div class="mb-3">
+                <label class="form-label fw-semibold" for="candidat-choix">Candidat</label>
+                <select name="candidature" id="candidat-choix" class="form-select" required>
+                    <option value="">— Choisir un candidat —</option>
+                    {% for c in candidats %}
+                        <option value="{{ c.pk }}" {% if candidature and candidature.pk == c.pk %}selected{% endif %}>
+                            {{ c.candidat.get_full_name|default:c.candidat.username }} — {{ c.offre.titre }}
+                        </option>
                     {% endfor %}
+                </select>
+            </div>
+            {% endif %}
+            <div class="mb-3">
+                <label class="form-label fw-semibold" for="{{ form.debut.id_for_label }}">{{ form.debut.label }}</label>
+                {{ form.debut }}
+                {% for e in form.debut.errors %}<div class="text-danger small mt-1">{{ e }}</div>{% endfor %}
+            </div>
+            <div class="row g-3 mb-3">
+                <div class="col-sm-6">
+                    <label class="form-label fw-semibold">{{ form.duree_minutes.label }}</label>{{ form.duree_minutes }}
                 </div>
-                <button type="submit" class="btn btn-primary w-100">Planifier</button>
-            </form>
+                <div class="col-sm-6">
+                    <label class="form-label fw-semibold">Type</label>{{ form.type }}
+                </div>
+            </div>
+            <div class="mb-3" id="bloc-lieu">
+                <label class="form-label fw-semibold">{{ form.lieu.label }}</label>{{ form.lieu }}
+                <div class="form-text">{{ form.lieu.help_text }}</div>
+                {% for e in form.lieu.errors %}<div class="text-danger small mt-1">{{ e }}</div>{% endfor %}
+            </div>
+            <div class="mb-4">
+                <label class="form-label fw-semibold">{{ form.notes.label }}</label>{{ form.notes }}
+            </div>
+            <button class="btn btn-primary px-4">{% if modification %}Reprogrammer{% else %}Proposer l'entretien{% endif %}</button>
+            {% if candidats %}<a href="{% url 'entretiens:calendrier' %}" class="btn btn-link">Annuler</a>
+            {% else %}<a href="{% url 'candidatures:detail' candidature.pk %}" class="btn btn-link">Annuler</a>{% endif %}
+        </form>
+    </div>
+    <div class="col-lg-5">
+        <div class="ri-card p-4">
+            <h2 class="h6 mb-1">✨ Créneaux suggérés</h2>
+            <p class="small text-muted">Libres pour vous <strong>et</strong> pour le candidat. Cliquez pour remplir la date.</p>
+            <div id="suggestions"><p class="text-muted small">Recherche des créneaux…</p></div>
         </div>
     </div>
 </div>
 {% endblock %}
+{% block extra_js %}<script src="{% static 'js/planifier.js' %}"></script>{% endblock %}

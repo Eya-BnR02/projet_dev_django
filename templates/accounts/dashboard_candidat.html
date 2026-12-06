@@ -1,10 +1,16 @@
 {% extends "base.html" %}
+{% load entretiens_tags %}
 {% block title %}Mon tableau de bord — RecrutIA{% endblock %}
 {% block content %}
 <div class="d-flex justify-content-between align-items-center mb-4">
     <h2>Bonjour {{ user.first_name|default:user.username }} 👋</h2>
-    <a href="{% url 'offres:liste' %}" class="btn btn-primary">Voir les offres</a>
+    <div class="d-flex gap-2">
+        <a href="{% url 'matching:recommandations' %}" class="btn btn-outline-primary">✨ Offres recommandées pour moi</a>
+        <a href="{% url 'offres:liste' %}" class="btn btn-primary">Voir les offres</a>
+    </div>
 </div>
+
+{% prochains_entretiens user %}
 
 <h5 class="mb-3">Mes candidatures</h5>
 

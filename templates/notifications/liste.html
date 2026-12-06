@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Notifications — RecrutIA{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+    <h1 class="h3 m-0">Notifications</h1>
+    <div class="d-flex gap-2">
+        <div class="btn-group btn-group-sm" role="group">
+            <a href="{% url 'notifications:liste' %}" class="btn btn-outline-primary{% if not seulement_non_lues %} active{% endif %}">Toutes</a>
+            <a href="?filtre=non_lues" class="btn btn-outline-primary{% if seulement_non_lues %} active{% endif %}">Non lues</a>
+        </div>
+        <form method="post" action="{% url 'notifications:tout_lire' %}">
+            {% csrf_token %}
+            <button class="btn btn-sm btn-outline-secondary">Tout marquer comme lu</button>
+        </form>
+    </div>
+</div>
+
+{% for n in page %}
+    <a href="{% url 'notifications:ouvrir' n.pk %}" class="ri-notif-item{% if not n.lue %} is-new{% endif %}">
+        <span class="ri-notif-ico">{{ n.icone }}</span>
+        <span class="flex-grow-1">
+            <span class="d-block fw-semibold">{{ n.titre }}</span>
+            {% if n.message %}<span class="d-block small text-muted">{{ n.message|linebreaksbr }}</span>{% endif %}
+        </span>
+        <span class="small text-muted text-nowrap">{{ n.envoyer_a|date:"d/m H:i" }}</span>
+    </a>
+{% empty %}
+    <div class="text-center text-muted py-5">
+        <div class="display-6">🔔</div>
+        <p class="mb-0">{% if seulement_non_lues %}Tout est lu, bravo !{% else %}Aucune notification pour le moment.{% endif %}</p>
+    </div>
+{% endfor %}
+
+{% if page.has_other_pages %}
+    <nav class="mt-3 d-flex justify-content-center gap-2">
+        {% if page.has_previous %}<a class="btn btn-sm btn-outline-secondary" href="?page={{ page.previous_page_number }}{% if seulement_non_lues %}&filtre=non_lues{% endif %}">← Précédent</a>{% endif %}
+        <span class="btn btn-sm disabled">Page {{ page.number }} / {{ page.paginator.num_pages }}</span>
+        {% if page.has_next %}<a class="btn btn-sm btn-outline-secondary" href="?page={{ page.next_page_number }}{% if seulement_non_lues %}&filtre=non_lues{% endif %}">Suivant →</a>{% endif %}
+    </nav>
+{% endif %}
+{% endblock %}

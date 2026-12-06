@@ -13,6 +13,7 @@ from django.views.generic import (
 
 from accounts.models import User
 from candidatures.models import Candidature, NoteIA
+from entretiens.models import Entretien
 from matching.models import MatchScore
 from offres.models import Offre
 
@@ -65,6 +66,10 @@ class AccueilView(StaffRequiredMixin, TemplateView):
             nb_offres=Offre.objects.count(),
             nb_offres_ouvertes=Offre.objects.filter(statut=Offre.Statut.OUVERTE).count(),
             nb_candidatures=Candidature.objects.count(),
+            nb_entretiens=Entretien.objects.count(),
+            nb_entretiens_a_venir=Entretien.objects.filter(
+                statut__in=Entretien.STATUTS_ACTIFS, fin__gt=timezone.now()
+            ).count(),
             match_moyen=MatchScore.objects.aggregate(m=Avg("score"))["m"],
             note_ia_moyenne=NoteIA.objects.aggregate(m=Avg("note_globale"))["m"],
             derniers_inscrits=User.objects.order_by("-date_joined")[:5],

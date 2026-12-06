@@ -33,18 +33,24 @@ ALLOWED_HOSTS = os.environ.get("DJANGO_ALLOWED_HOSTS", "127.0.0.1,localhost").sp
 # Application definition
 
 INSTALLED_APPS = [
+    # "daphne" doit être EN PREMIER : il remplace `runserver` par un serveur ASGI
+    # qui comprend les WebSockets (indispensable pour la visioconférence).
+    "daphne",
     "django.contrib.admin",
     "django.contrib.auth",
     "django.contrib.contenttypes",
     "django.contrib.sessions",
     "django.contrib.messages",
     "django.contrib.staticfiles",
+    "channels",
     # Apps du projet
     "accounts",
     "offres",
     "candidatures",
-    "matching",
-    "dashboard",
+    "matching",     # Amine : matching CV / offre
+    "dashboard",    # Amine : tableau de bord administrateur
+    "notifications",  # Eya : notifications
+    "entretiens",   # Eya (calendrier) + Dhia (visioconférence)
 ]
 
 MIDDLEWARE = [
@@ -69,12 +75,20 @@ TEMPLATES = [
                 "django.template.context_processors.request",
                 "django.contrib.auth.context_processors.auth",
                 "django.contrib.messages.context_processors.messages",
+                "notifications.context_processors.notifications",
             ],
         },
     },
 ]
 
 WSGI_APPLICATION = "recrutement_ia.wsgi.application"
+# ASGI : nécessaire pour les WebSockets (visioconférence). Voir recrutement_ia/asgi.py.
+ASGI_APPLICATION = "recrutement_ia.asgi.application"
+
+# Couche de messages de Django Channels (relaie les messages entre les 2 participants d'une salle).
+# En mémoire = parfait pour le développement (un seul processus). En production avec
+# plusieurs processus : channels_redis (voir README).
+CHANNEL_LAYERS = {"default": {"BACKEND": "channels.layers.InMemoryChannelLayer"}}
 
 
 # Database
@@ -123,6 +137,10 @@ STATIC_ROOT = BASE_DIR / "staticfiles"
 MEDIA_URL = "media/"
 MEDIA_ROOT = BASE_DIR / "media"
 
+# Enregistrements des entretiens vidéo : dossier PRIVÉ, hors de MEDIA_ROOT, donc sans URL publique.
+# Seul le recruteur de l'offre peut les voir, via une vue protégée (entretiens/views.py).
+PRIVATE_MEDIA_ROOT = BASE_DIR / "private_media"
+
 # Default primary key field type
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
@@ -131,3 +149,43 @@ DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 LOGIN_URL = "accounts:login"
 LOGIN_REDIRECT_URL = "accounts:dashboard"
 LOGOUT_REDIRECT_URL = "home"
+
+
+# ---------------------------------------------------------------------------
+# E-mails (notifications, rappels, vérification de compte)
+# En développement : les e-mails s'affichent dans le terminal (rien n'est envoyé).
+# Pour envoyer de vrais e-mails (Gmail), voir .env.example.
+# ---------------------------------------------------------------------------
+EMAIL_BACKEND = os.environ.get("EMAIL_BACKEND", "django.core.mail.backends.console.EmailBackend")
+EMAIL_HOST = os.environ.get("EMAIL_HOST", "smtp.gmail.com")
+EMAIL_PORT = int(os.environ.get("EMAIL_PORT", "587"))
+EMAIL_USE_TLS = os.environ.get("EMAIL_USE_TLS", "True") == "True"
+EMAIL_HOST_USER = os.environ.get("EMAIL_HOST_USER", "")
+EMAIL_HOST_PASSWORD = os.environ.get("EMAIL_HOST_PASSWORD", "")
+DEFAULT_FROM_EMAIL = os.environ.get("DEFAULT_FROM_EMAIL", "RecrutIA <noreply@recrutia.local>")
+
+# Adresse du site, utilisée dans les liens des e-mails.
+SITE_URL = os.environ.get("SITE_URL", "http://127.0.0.1:8000")
+
+# ---------------------------------------------------------------------------
+# Calendrier intelligent
+# ---------------------------------------------------------------------------
+ENTRETIEN_PAUSE_MINUTES = 10  # pause imposée entre deux entretiens du même recruteur
+
+# Visioconférence (module de Dhia : WebRTC + Django Channels).
+# False (défaut) : la salle est accessible dès que l'entretien est confirmé -> pratique pour tester/démontrer.
+# True (production) : la salle n'ouvre que 15 minutes avant le début et ferme à la fin prévue.
+VISIO_FENETRE_STRICTE = os.environ.get("VISIO_FENETRE_STRICTE", "False") == "True"
+
+# ---------------------------------------------------------------------------
+# Vérification du téléphone par SMS
+# Développement : "ConsoleSMS" écrit le SMS dans le terminal (aucun compte nécessaire).
+# Production    : "accounts.sms.TwilioSMS" + les 3 variables TWILIO_* dans .env.
+# ---------------------------------------------------------------------------
+SMS_BACKEND = os.environ.get("SMS_BACKEND", "accounts.sms.ConsoleSMS")
+TWILIO_ACCOUNT_SID = os.environ.get("TWILIO_ACCOUNT_SID", "")
+TWILIO_AUTH_TOKEN = os.environ.get("TWILIO_AUTH_TOKEN", "")
+TWILIO_FROM = os.environ.get("TWILIO_FROM", "")
+
+# Où envoyer un administrateur après connexion : le tableau de bord d'Amine (dashboard/).
+ADMIN_HOME_URL_NAME = "dashboard:accueil"

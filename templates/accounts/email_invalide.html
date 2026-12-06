@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}Lien invalide ou expiré — RecrutIA{% endblock %}
+{% block content %}
+<div class="row justify-content-center"><div class="col-md-6 col-lg-5"><div class="card p-4">
+<h3 class="mb-3">Lien invalide ou expiré</h3>
+<p>Ce lien de confirmation n'est plus valable (expiré, déjà remplacé ou modifié).</p>
+<a href="{% url 'accounts:renvoyer_verification' %}" class="btn btn-primary">Recevoir un nouveau lien</a>
+</div></div></div>
+{% endblock %}

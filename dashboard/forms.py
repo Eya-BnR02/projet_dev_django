@@ -7,7 +7,9 @@ from accounts.models import CandidatProfile, RecruteurProfile, User
 from candidatures.models import Candidature
 from offres.models import Offre
 
-TYPES_AVEC_VIDE = [("", "— Aucun (compte administrateur)")] + list(User.UserType.choices)
+# Candidat / Recruteur / Administrateur. (« admin » a été ajouté au modèle User par le module comptes.)
+TYPES_UTILISATEUR = list(User.UserType.choices)
+TYPES_SANS_ADMIN = [c for c in TYPES_UTILISATEUR if c[0] != User.UserType.ADMIN]
 
 
 class DashboardFormMixin(BootstrapFormMixin):
@@ -18,6 +20,23 @@ class DashboardFormMixin(BootstrapFormMixin):
         for champ in self.fields.values():
             if isinstance(champ.widget, forms.CheckboxInput):
                 champ.widget.attrs["class"] = "form-check-input"
+
+
+def harmoniser_type_admin(user, acteur):
+    """Garde `user_type` et `is_staff` cohérents (un administrateur = type « admin » + accès staff)."""
+    if user.user_type == User.UserType.ADMIN:
+        user.is_staff = True
+    elif not user.user_type:                       # type laissé vide
+        user.user_type = User.UserType.ADMIN if user.is_staff else User.UserType.CANDIDAT
+
+
+def restreindre_types(form, acteur):
+    """Seul un super-utilisateur peut créer / promouvoir un administrateur."""
+    if acteur is not None and not acteur.is_superuser:
+        if form.instance.pk and form.instance.user_type == User.UserType.ADMIN:
+            form.fields["user_type"].disabled = True       # on ne rétrograde pas un admin
+        else:
+            form.fields["user_type"].choices = TYPES_SANS_ADMIN
 
 
 def assurer_profil(user):
@@ -31,7 +50,7 @@ def assurer_profil(user):
 
 
 class UtilisateurCreationForm(DashboardFormMixin, UserCreationForm):
-    user_type = forms.ChoiceField(label="Type de profil", choices=TYPES_AVEC_VIDE, required=False)
+    user_type = forms.ChoiceField(label="Type de profil", choices=TYPES_UTILISATEUR, required=False)
 
     class Meta:
         model = User
@@ -45,16 +64,20 @@ class UtilisateurCreationForm(DashboardFormMixin, UserCreationForm):
         self.fields["is_active"].initial = True
         if acteur is not None and not acteur.is_superuser:
             self.fields["is_staff"].disabled = True  # seul un superuser crée des admins
+        restreindre_types(self, acteur)
+        self.acteur = acteur
 
     def save(self, commit=True):
-        user = super().save(commit=commit)
+        user = super().save(commit=False)
+        harmoniser_type_admin(user, self.acteur)
         if commit:
+            user.save()
             assurer_profil(user)
         return user
 
 
 class UtilisateurModificationForm(DashboardFormMixin, forms.ModelForm):
-    user_type = forms.ChoiceField(label="Type de profil", choices=TYPES_AVEC_VIDE, required=False)
+    user_type = forms.ChoiceField(label="Type de profil", choices=TYPES_UTILISATEUR, required=False)
     nouveau_mot_de_passe = forms.CharField(
         label="Nouveau mot de passe",
         required=False,
@@ -75,6 +98,8 @@ class UtilisateurModificationForm(DashboardFormMixin, forms.ModelForm):
                 self.fields["is_staff"].disabled = True
             elif not acteur.is_superuser:
                 self.fields["is_staff"].disabled = True
+        restreindre_types(self, acteur)
+        self.acteur = acteur
 
     def clean_nouveau_mot_de_passe(self):
         mot_de_passe = self.cleaned_data.get("nouveau_mot_de_passe")
@@ -86,6 +111,7 @@ class UtilisateurModificationForm(DashboardFormMixin, forms.ModelForm):
         user = super().save(commit=False)
         if self.cleaned_data.get("nouveau_mot_de_passe"):
             user.set_password(self.cleaned_data["nouveau_mot_de_passe"])
+        harmoniser_type_admin(user, self.acteur)
         if commit:
             user.save()
             assurer_profil(user)

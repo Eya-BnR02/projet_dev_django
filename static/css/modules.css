@@ -1,0 +1,97 @@
+/* ==========================================================================
+   RecrutIA — styles des modules d'Eya (notifications, calendrier, comptes)
+   Pour changer la couleur de tout le site : modifie UNIQUEMENT les variables ci-dessous.
+   ========================================================================== */
+:root {
+  --ri-primary: #4f46e5;       /* indigo : boutons, liens, éléments actifs */
+  --ri-primary-soft: #eef0ff;  /* fond léger associé */
+  --ri-accent: #14b8a6;        /* turquoise : confirmé / succès */
+  --ri-warn: #f59e0b;          /* ambre : en attente */
+  --ri-danger: #e5484d;        /* rouge : refusé / annulé */
+  --ri-ink: #1f2430;
+  --ri-muted: #6b7280;
+  --ri-bg: #f6f7fb;
+  --ri-card: #ffffff;
+  --ri-border: #e6e8f0;
+  --ri-radius: 14px;
+  --ri-shadow: 0 6px 24px rgba(31, 36, 48, .07);
+}
+
+/* ---------- Notifications ---------- */
+.ri-notif-badge {
+  position: absolute; top: 0; right: -2px; min-width: 18px; height: 18px; padding: 0 5px;
+  border-radius: 9px; background: var(--ri-danger); color: #fff; font-size: 11px; font-weight: 700;
+  line-height: 18px; text-align: center; animation: ri-pop .35s ease;
+}
+.ri-notif-badge[hidden] { display: none; }
+.ri-notif-menu { width: 360px; max-width: 92vw; border-radius: var(--ri-radius); overflow: hidden; border-color: var(--ri-border); box-shadow: var(--ri-shadow); }
+.ri-notif-menu #notif-list { max-height: 360px; overflow-y: auto; }
+.ri-notif-item {
+  display: flex; gap: .75rem; align-items: flex-start; padding: .75rem 1rem; text-decoration: none; color: var(--ri-ink);
+  border-bottom: 1px solid var(--ri-border); background: var(--ri-card); transition: background .15s;
+}
+.ri-notif-item:hover { background: var(--ri-bg); color: var(--ri-ink); }
+.ri-notif-item.is-new { background: var(--ri-primary-soft); box-shadow: inset 3px 0 0 var(--ri-primary); }
+.ri-notif-ico { font-size: 1.25rem; line-height: 1.2; }
+#ri-toasts { position: fixed; right: 1rem; bottom: 1rem; z-index: 2000; display: flex; flex-direction: column; gap: .5rem; }
+.ri-toast {
+  display: flex; gap: .6rem; align-items: center; padding: .75rem 1rem; background: var(--ri-ink); color: #fff; text-decoration: none;
+  border-radius: var(--ri-radius); box-shadow: var(--ri-shadow); animation: ri-slide .3s ease; transition: opacity .4s;
+}
+.ri-toast:hover { color: #fff; }
+.ri-toast.bye { opacity: 0; }
+@keyframes ri-pop { 0% { transform: scale(.4); } 70% { transform: scale(1.2); } 100% { transform: scale(1); } }
+@keyframes ri-slide { from { transform: translateY(12px); opacity: 0; } to { transform: none; opacity: 1; } }
+
+/* ---------- Composants communs (cartes, pastilles, créneaux) ---------- */
+.ri-card { background: var(--ri-card); border: 1px solid var(--ri-border); border-radius: var(--ri-radius); box-shadow: var(--ri-shadow); }
+.ri-dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 4px; }
+.ri-dot-dispo { background: rgba(20, 184, 166, .25); border: 1px solid var(--ri-accent); }
+.ri-pill { display: inline-block; padding: .2rem .65rem; border-radius: 999px; font-size: .75rem; font-weight: 600; white-space: nowrap; }
+.ri-pill-propose { background: #fff4d6; color: #8a5a00; }
+.ri-pill-confirme { background: #d9f7f2; color: #0b6b60; }
+.ri-pill-en_cours { background: #dcfce7; color: #166534; }
+.ri-pill-termine { background: #eceff4; color: #475569; }
+.ri-pill-refuse, .ri-pill-annule { background: #fde4e4; color: #a3262b; }
+.ri-date-badge { display: flex; flex-direction: column; align-items: center; justify-content: center; min-width: 48px; padding: .3rem 0;
+  border-radius: 10px; background: var(--ri-primary-soft); color: var(--ri-primary); line-height: 1.1; }
+.ri-date-badge .d { font-size: 1.2rem; font-weight: 700; }
+.ri-date-badge .m { font-size: .65rem; text-transform: uppercase; letter-spacing: .05em; }
+.ri-chip { display: inline-flex; align-items: center; gap: .4rem; padding: .25rem .4rem .25rem .75rem; border-radius: 999px;
+  background: var(--ri-primary-soft); color: var(--ri-primary); font-size: .85rem; font-weight: 600; }
+.ri-chip-x { border: 0; background: transparent; color: inherit; font-size: 1.1rem; line-height: 1; padding: 0 .35rem; border-radius: 50%; }
+.ri-chip-x:hover { background: var(--ri-danger); color: #fff; }
+.ri-slot { border: 1px solid var(--ri-border); background: #fff; border-radius: 10px; padding: .3rem .7rem; font-size: .85rem; transition: all .15s; }
+.ri-slot:hover { border-color: var(--ri-primary); color: var(--ri-primary); transform: translateY(-1px); }
+.ri-slot.active { background: var(--ri-primary); border-color: var(--ri-primary); color: #fff; }
+
+/* FullCalendar aux couleurs du site */
+#calendrier { --fc-border-color: var(--ri-border); --fc-today-bg-color: var(--ri-primary-soft); --fc-button-bg-color: var(--ri-primary);
+  --fc-button-border-color: var(--ri-primary); --fc-button-hover-bg-color: #3f38c9; --fc-button-hover-border-color: #3f38c9;
+  --fc-button-active-bg-color: #3730a3; --fc-button-active-border-color: #3730a3; --fc-event-border-color: transparent; }
+#calendrier .fc-event { border-radius: 8px; padding: 1px 4px; cursor: pointer; }
+#calendrier .fc-toolbar-title { font-size: 1.15rem; font-weight: 700; }
+#calendrier .ri-dispo { opacity: .18; }
+
+/* ---------- Profil ---------- */
+.ri-avatar { width: 64px; height: 64px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+  background: linear-gradient(135deg, var(--ri-primary), var(--ri-accent)); color: #fff; font-size: 1.4rem; font-weight: 700; text-transform: uppercase; }
+#calendrier a { color: inherit; text-decoration: none; }
+#calendrier .fc-col-header-cell-cushion { color: var(--ri-ink); font-weight: 600; text-transform: capitalize; }
+#calendrier .fc-toolbar { gap: .5rem; }
+@media (max-width: 767px) { #calendrier .fc-toolbar-title { font-size: 1rem; text-transform: capitalize; } }
+
+
+/* ---------- Visioconférence (salle WebRTC de Dhia) ---------- */
+.visio-stage { position: relative; width: 100%; aspect-ratio: 16 / 9; max-height: 70vh; background: #0f172a;
+  border-radius: 14px; overflow: hidden; box-shadow: 0 4px 18px rgba(15, 23, 42, .25); }
+.visio-stage video { background: #0f172a; }
+#remoteVideo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+.visio-local { position: absolute; right: 12px; bottom: 12px; width: 22%; min-width: 120px; max-width: 260px; aspect-ratio: 4 / 3;
+  object-fit: cover; border-radius: 10px; border: 2px solid rgba(255, 255, 255, .85); box-shadow: 0 2px 10px rgba(0, 0, 0, .4);
+  transform: scaleX(-1); /* effet miroir : on se voit comme dans un miroir */ z-index: 2; }
+.visio-placeholder { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; text-align: center;
+  padding: 1rem; color: #cbd5e1; font-size: 1.05rem; z-index: 1; }
+.visio-rec { position: absolute; left: 12px; top: 12px; z-index: 3; animation: visio-blink 1.2s infinite; }
+@keyframes visio-blink { 50% { opacity: .35; } }
+.visio-controls .btn { min-width: 190px; }

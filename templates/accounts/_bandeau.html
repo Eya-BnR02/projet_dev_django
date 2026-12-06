@@ -1,0 +1,15 @@
+{# Bandeaux de vérification — à inclure dans base.html juste avant {% block content %} #}
+{% if user.is_authenticated and not user.is_staff %}
+    {% if not user.email_verifie %}
+    <div class="alert alert-warning d-flex flex-wrap justify-content-between align-items-center gap-2 py-2" role="alert">
+        <span>✉️ Confirmez votre adresse e-mail (lien envoyé à {{ user.email }}).</span>
+        <a href="{% url 'accounts:renvoyer_verification' %}" class="btn btn-sm btn-warning">Renvoyer le lien</a>
+    </div>
+    {% endif %}
+    {% if not user.telephone_verifie and request.resolver_match.view_name != 'accounts:telephone' %}
+    <div class="alert alert-warning d-flex flex-wrap justify-content-between align-items-center gap-2 py-2" role="alert">
+        <span>📱 Vérifiez votre numéro de téléphone pour sécuriser votre compte.</span>
+        <a href="{% url 'accounts:telephone' %}" class="btn btn-sm btn-warning">Vérifier maintenant</a>
+    </div>
+    {% endif %}
+{% endif %}

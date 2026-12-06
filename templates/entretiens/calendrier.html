@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Calendrier — RecrutIA{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+    <div>
+        <h1 class="h3 m-0">Mon calendrier</h1>
+        <p class="text-muted small m-0">
+            <span class="ri-dot" style="background:#f59e0b"></span> En attente
+            <span class="ri-dot ms-2" style="background:#14b8a6"></span> Confirmé
+            <span class="ri-dot ms-2" style="background:#16a34a"></span> En cours
+            <span class="ri-dot ms-2" style="background:#94a3b8"></span> Terminé
+            {% if user.is_recruteur %}<span class="ri-dot ms-2 ri-dot-dispo"></span> Mes disponibilités{% endif %}
+        </p>
+    </div>
+    <div class="d-flex gap-2">
+        {% if user.is_recruteur %}
+            <a href="{% url 'entretiens:nouveau' %}" class="btn btn-success btn-sm">+ Nouvel entretien</a>
+        {% endif %}
+        <a href="{% url 'entretiens:liste' %}" class="btn btn-outline-secondary btn-sm">Liste des entretiens</a>
+        {% if user.is_recruteur %}
+            <a href="{% url 'entretiens:disponibilites' %}" class="btn btn-primary btn-sm">Mes disponibilités</a>
+        {% endif %}
+    </div>
+</div>
+{% if user.is_recruteur %}
+    <p class="small text-muted mb-2">💡 Cliquez sur un créneau libre du calendrier (ou glissez pour choisir la durée) pour planifier un entretien.</p>
+{% else %}
+    <p class="small text-muted mb-2">Vos entretiens apparaissent ici dès qu'un recruteur vous en propose un. Ouvrez-le pour le confirmer ou le décliner.</p>
+{% endif %}
+<div class="ri-card p-3">
+    <div id="calendrier" data-events="{% url 'entretiens:evenements' %}"
+         {% if user.is_recruteur %}data-nouveau="{% url 'entretiens:nouveau' %}"{% endif %}></div>
+</div>
+{% endblock %}
+{% block extra_js %}
+<script src="{% static 'vendor/fullcalendar/index.global.min.js' %}"></script>
+<script src="{% static 'vendor/fullcalendar/locale-fr.global.min.js' %}"></script>
+<script src="{% static 'js/calendrier.js' %}"></script>
+{% endblock %}

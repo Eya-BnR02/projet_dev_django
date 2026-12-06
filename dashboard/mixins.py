@@ -4,10 +4,10 @@ from django.shortcuts import redirect
 
 
 class StaffRequiredMixin(LoginRequiredMixin, UserPassesTestMixin):
-    """Réserve une vue aux comptes administrateurs (`is_staff`)."""
+    """Réserve une vue aux comptes administrateurs (is_staff, superuser ou type « admin »)."""
 
     def test_func(self):
-        return self.request.user.is_staff
+        return self.request.user.is_admin
 
     def handle_no_permission(self):
         if self.request.user.is_authenticated:

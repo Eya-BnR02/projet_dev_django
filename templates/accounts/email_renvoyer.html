@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Renvoyer le lien de confirmation — RecrutIA{% endblock %}
+{% block content %}
+<div class="row justify-content-center"><div class="col-md-6 col-lg-5"><div class="card p-4">
+<h3 class="mb-3">Renvoyer le lien de confirmation</h3>
+{% if envoye %}
+<div class="alert alert-success mb-0">Si un compte non confirmé existe avec cette adresse, un nouveau lien vient d'être envoyé.</div>
+{% else %}
+<form method="post">{% csrf_token %}
+<label class="form-label">Votre adresse e-mail</label>
+<input type="email" name="email" class="form-control mb-3" required autofocus>
+<button class="btn btn-primary w-100">Envoyer</button>
+</form>
+{% endif %}
+</div></div></div>
+{% endblock %}

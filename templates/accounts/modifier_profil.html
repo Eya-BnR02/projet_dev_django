@@ -1,12 +1,26 @@
 {% extends "base.html" %}
-{% block title %}Mon profil — RecrutIA{% endblock %}
+{% block title %}Modifier mon profil — RecrutIA{% endblock %}
 {% block content %}
 <div class="row justify-content-center">
-    <div class="col-md-7">
-        <div class="card p-4">
-            <h3 class="mb-3">Mon profil</h3>
-            <form method="post" enctype="multipart/form-data">
-                {% csrf_token %}
+    <div class="col-lg-8">
+        <form method="post" enctype="multipart/form-data" novalidate>
+            {% csrf_token %}
+            <div class="card p-4 mb-3">
+                <h4 class="mb-3">Mes informations</h4>
+                <div class="row">
+                    {% for field in compte_form %}
+                        <div class="{% if field.name == 'email' or field.name == 'telephone' %}col-md-6{% else %}col-md-6{% endif %} mb-3">
+                            <label class="form-label">{{ field.label }}</label>
+                            {{ field }}
+                            {% if field.name == 'email' and not user.email_verifie %}<div class="form-text text-warning">⚠ Adresse non confirmée</div>{% endif %}
+                            {% if field.name == 'telephone' and not user.telephone_verifie %}<div class="form-text text-warning">⚠ Numéro non vérifié</div>{% endif %}
+                            {% if field.errors %}<div class="text-danger small">{{ field.errors }}</div>{% endif %}
+                        </div>
+                    {% endfor %}
+                </div>
+            </div>
+            <div class="card p-4 mb-3">
+                <h4 class="mb-3">{% if user.is_candidat %}Mon profil candidat{% else %}Mon entreprise{% endif %}</h4>
                 {% for field in form %}
                     <div class="mb-3">
                         <label class="form-label">{{ field.label }}</label>
@@ -15,9 +29,10 @@
                         {% if field.errors %}<div class="text-danger small">{{ field.errors }}</div>{% endif %}
                     </div>
                 {% endfor %}
-                <button type="submit" class="btn btn-primary">Enregistrer</button>
-            </form>
-        </div>
+            </div>
+            <button type="submit" class="btn btn-primary px-4">Enregistrer</button>
+            <a href="{% url 'accounts:mon_profil' %}" class="btn btn-link">Annuler</a>
+        </form>
     </div>
 </div>
 {% endblock %}

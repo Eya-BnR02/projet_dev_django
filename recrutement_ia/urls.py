@@ -16,6 +16,8 @@ urlpatterns = [
     path("candidatures/", include("candidatures.urls")),
     path("matching/", include("matching.urls")),
     path("gestion/", include("dashboard.urls")),
+    path("notifications/", include("notifications.urls")),
+    path("entretiens/", include("entretiens.urls")),
 ]
 
 if settings.DEBUG:

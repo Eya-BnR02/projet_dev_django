@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}Mes disponibilités — RecrutIA{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <div>
+        <h1 class="h3 m-0">Mes disponibilités</h1>
+        <p class="text-muted small m-0">Le calendrier ne propose des créneaux aux candidats que dans ces plages.</p>
+    </div>
+    <a href="{% url 'entretiens:calendrier' %}" class="btn btn-outline-secondary btn-sm">← Calendrier</a>
+</div>
+<div class="row g-4">
+    <div class="col-lg-7">
+        <div class="ri-card p-3">
+            {% for label, plages in par_jour %}
+                <div class="d-flex align-items-center gap-3 py-2 {% if not forloop.last %}border-bottom{% endif %}">
+                    <strong style="width:90px">{{ label }}</strong>
+                    <div class="d-flex flex-wrap gap-2 flex-grow-1">
+                        {% for p in plages %}
+                            <form method="post" action="{% url 'entretiens:disponibilite_supprimer' p.pk %}" class="m-0">
+                                {% csrf_token %}
+                                <span class="ri-chip">{{ p.heure_debut|time:"H:i" }} – {{ p.heure_fin|time:"H:i" }}
+                                    <button class="ri-chip-x" title="Supprimer" aria-label="Supprimer la plage {{ p }}">×</button></span>
+                            </form>
+                        {% empty %}<span class="text-muted small">Indisponible</span>{% endfor %}
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+        {% if not nb %}
+            <div class="alert alert-info mt-3 small">
+                Vous n'avez rien configuré : par défaut, je propose lun-ven 9h-12h et 14h-17h.
+            </div>
+        {% endif %}
+    </div>
+    <div class="col-lg-5">
+        <div class="ri-card p-3 mb-3">
+            <h2 class="h6">Ajouter une plage</h2>
+            <form method="post" novalidate>
+                {% csrf_token %}
+                {{ form.non_field_errors }}
+                <div class="mb-2"><label class="form-label small">Jour</label>{{ form.jour_semaine }}</div>
+                <div class="row g-2 mb-3">
+                    <div class="col"><label class="form-label small">De</label>{{ form.heure_debut }}{{ form.heure_debut.errors }}</div>
+                    <div class="col"><label class="form-label small">À</label>{{ form.heure_fin }}{{ form.heure_fin.errors }}</div>
+                </div>
+                <button class="btn btn-primary w-100">Ajouter</button>
+            </form>
+        </div>
+        <form method="post" action="{% url 'entretiens:disponibilites_modele' %}"
+              onsubmit="return confirm('Remplacer toutes vos plages par les horaires de bureau ?');">
+            {% csrf_token %}
+            <button class="btn btn-outline-secondary w-100 btn-sm">⚡ Appliquer « horaires de bureau » (lun-ven)</button>
+        </form>
+    </div>
+</div>
+{% endblock %}

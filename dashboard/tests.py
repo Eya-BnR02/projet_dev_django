@@ -182,6 +182,18 @@ class UtilisateursTests(BaseDashboardTest):
         self.assertTrue(self.staff.is_staff)
         self.assertTrue(self.staff.is_active)
 
+    def test_superuser_peut_creer_un_administrateur_via_le_type_admin(self):
+        self.connecter("super")
+        self.client.post(reverse("dashboard:utilisateur_creer"), self.donnees_creation(username="adm2", user_type="admin"))
+        adm = User.objects.get(username="adm2")
+        self.assertTrue(adm.is_staff and adm.is_admin)
+
+    def test_admin_simple_ne_peut_pas_se_creer_un_collegue_admin(self):
+        """Pas d'escalade de privilèges : le type « admin » est réservé aux super-utilisateurs."""
+        self.connecter("staff")
+        self.client.post(reverse("dashboard:utilisateur_creer"), self.donnees_creation(username="adm3", user_type="admin"))
+        self.assertFalse(User.objects.filter(username="adm3").exists())  # choix invalide -> formulaire refusé
+
     def test_suppression_utilisateur(self):
         self.connecter("super")
         self.client.post(reverse("dashboard:utilisateur_supprimer", args=[self.candidat.pk]))

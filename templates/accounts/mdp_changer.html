@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Changer mon mot de passe — RecrutIA{% endblock %}
+{% block content %}
+<div class="row justify-content-center"><div class="col-md-6 col-lg-5"><div class="card p-4">
+<h3 class="mb-3">Changer mon mot de passe</h3>
+<form method="post" novalidate>{% csrf_token %}
+<div class="mb-3"><label class="form-label">Mot de passe actuel</label>{{ form.old_password }}{{ form.old_password.errors }}</div>
+<div class="mb-3"><label class="form-label">Nouveau mot de passe</label>{{ form.new_password1 }}{{ form.new_password1.errors }}</div>
+<div class="mb-3"><label class="form-label">Confirmation</label>{{ form.new_password2 }}{{ form.new_password2.errors }}</div>
+<button class="btn btn-primary w-100">Changer</button>
+</form>
+</div></div></div>
+{% endblock %}
