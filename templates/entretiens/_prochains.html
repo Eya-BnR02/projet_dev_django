@@ -1,0 +1,12 @@
+{# Encart pour les tableaux de bord : {% load entretiens_tags %}{% prochains_entretiens user %} #}
+<div class="ri-card p-3 mb-4">
+    <div class="d-flex justify-content-between align-items-center mb-2">
+        <h2 class="h6 m-0">📅 Prochains entretiens</h2>
+        <a href="{% url 'entretiens:calendrier' %}" class="small text-decoration-none">Calendrier →</a>
+    </div>
+    {% for e in entretiens %}
+        {% include "entretiens/_ligne.html" %}
+    {% empty %}
+        <p class="text-muted small m-0">Aucun entretien à venir.</p>
+    {% endfor %}
+</div>

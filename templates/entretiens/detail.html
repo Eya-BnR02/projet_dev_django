@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% block title %}Entretien — RecrutIA{% endblock %}
+{% block content %}
+<a href="{% url 'entretiens:liste' %}" class="small text-decoration-none">← Mes entretiens</a>
+<div class="ri-card p-4 mt-2" style="max-width:760px">
+    <div class="d-flex flex-wrap justify-content-between align-items-start gap-2">
+        <div>
+            <h1 class="h4 mb-1">{{ e.candidature.offre.titre }}</h1>
+            <p class="text-muted mb-0">
+                {% if est_recruteur %}Candidat : {% else %}Recruteur : {% endif %}
+                <strong>{{ autre.get_full_name|default:autre.username }}</strong>
+            </p>
+        </div>
+        <span class="ri-pill ri-pill-{{ e.statut }}">{{ e.get_statut_display }}</span>
+    </div>
+    <hr>
+    <dl class="row mb-0">
+        <dt class="col-sm-3">Date</dt><dd class="col-sm-9">{{ e.debut|date:"l j F Y" }}</dd>
+        <dt class="col-sm-3">Heure</dt><dd class="col-sm-9">{{ e.debut|date:"H:i" }} – {{ e.fin|date:"H:i" }} ({{ e.duree_minutes }} min)</dd>
+        <dt class="col-sm-3">Type</dt><dd class="col-sm-9">{{ e.get_type_display }}{% if e.lieu %} — {{ e.lieu }}{% endif %}</dd>
+        {% if e.notes %}<dt class="col-sm-3">Message</dt><dd class="col-sm-9">{{ e.notes|linebreaksbr }}</dd>{% endif %}
+        {% if e.motif %}<dt class="col-sm-3">Motif</dt><dd class="col-sm-9">{{ e.motif|linebreaksbr }}</dd>{% endif %}
+        {% if e.est_a_venir %}<dt class="col-sm-3">Rappel</dt><dd class="col-sm-9">Notification aux deux participants 3 h avant ({{ e.heure_rappel|date:"d/m H:i" }}).</dd>{% endif %}
+    </dl>
+
+    {% if e.type == "visio" and e.est_actif %}
+        <div class="mt-3">
+            {% if e.peut_rejoindre %}
+                <a href="{% url 'entretiens:salle' e.room_id %}" class="btn btn-success">🎥 Rejoindre la visioconférence</a>
+            {% else %}
+                <button class="btn btn-outline-secondary" disabled>🎥 {{ e.raison_salle_fermee }}</button>
+            {% endif %}
+        </div>
+    {% endif %}
+
+    {% if e.duree %}
+        <p class="small text-muted mt-3 mb-0">Durée réelle de l'entretien : {{ e.duree.total_seconds|floatformat:0 }} s
+            ({{ e.date_debut|date:"H:i" }} – {{ e.date_fin|date:"H:i" }}).</p>
+    {% endif %}
+    {% if est_recruteur and e.enregistrement %}
+        <a href="{% url 'entretiens:enregistrement_voir' e.room_id %}" target="_blank" class="btn btn-outline-secondary btn-sm mt-3">🎞 Voir l'enregistrement</a>
+    {% endif %}
+
+    <div class="d-flex flex-wrap gap-2 mt-4">
+        <a href="{% url 'entretiens:ics' e.pk %}" class="btn btn-outline-secondary btn-sm">📥 Ajouter à mon agenda (.ics)</a>
+
+        {% if e.est_modifiable %}
+            {% if est_recruteur %}
+                <a href="{% url 'entretiens:modifier' e.pk %}" class="btn btn-outline-primary btn-sm">Reprogrammer</a>
+                <form method="post" action="{% url 'entretiens:annuler' e.pk %}" class="d-inline"
+                      onsubmit="return confirm('Annuler cet entretien ? Le candidat sera prévenu.');">
+                    {% csrf_token %}<button class="btn btn-outline-danger btn-sm">Annuler l'entretien</button>
+                </form>
+            {% else %}
+                {% if e.statut == "propose" %}
+                    <form method="post" action="{% url 'entretiens:repondre' e.pk %}" class="d-inline">
+                        {% csrf_token %}<input type="hidden" name="action" value="confirmer">
+                        <button class="btn btn-success btn-sm">✔ Confirmer ma présence</button>
+                    </form>
+                {% endif %}
+                <button class="btn btn-outline-danger btn-sm" data-bs-toggle="collapse" data-bs-target="#decliner">Décliner</button>
+            {% endif %}
+        {% endif %}
+    </div>
+
+    {% if not est_recruteur and e.est_modifiable %}
+        <form method="post" action="{% url 'entretiens:repondre' e.pk %}" class="collapse mt-3" id="decliner">
+            {% csrf_token %}<input type="hidden" name="action" value="decliner">
+            <label class="form-label small">Motif (facultatif)</label>
+            <input type="text" name="motif" class="form-control mb-2" maxlength="500" placeholder="Ex : indisponible ce jour-là">
+            <button class="btn btn-danger btn-sm">Confirmer le refus</button>
+        </form>
+    {% endif %}
+</div>
+{% endblock %}

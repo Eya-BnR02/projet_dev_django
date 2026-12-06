@@ -39,8 +39,10 @@ def creer_donnees():
         competences_requises="Python", type_contrat="CDI",
     )
     candidature = Candidature.objects.create(candidat=candidat, offre=offre)
+    # CONFIRME : le candidat a accepté -> la salle est utilisable (voir Entretien.raison_salle_fermee)
     entretien = Entretien.objects.create(
-        candidature=candidature, date_prevue=timezone.now() + timedelta(days=1)
+        candidature=candidature, debut=timezone.now() + timedelta(days=1),
+        statut=Entretien.Statut.CONFIRME,
     )
     return recruteur, candidat, intrus, candidature, entretien
 
@@ -55,23 +57,36 @@ class VuesTests(TestCase):
     def setUp(self):
         self.rec, self.cand, self.intrus, self.candidature, self.e = creer_donnees()
 
+    def _premier_entretien_termine(self):
+        """Règle du calendrier : une candidature n'a qu'UN entretien actif à la fois (on le modifie
+        au lieu d'en créer un 2e). On clôture donc le premier avant d'en planifier un nouveau tour."""
+        Entretien.objects.filter(pk=self.e.pk).update(statut=Entretien.Statut.TERMINE)
+
     def test_planification_reservee_au_recruteur_de_l_offre(self):
+        self._premier_entretien_termine()
         url = reverse("entretiens:planifier", args=[self.candidature.pk])
         c = Client(); c.force_login(self.cand)
         self.assertEqual(c.get(url).status_code, 302)  # redirigé (pas recruteur)
         c = Client(); c.force_login(self.rec)
         self.assertEqual(c.get(url).status_code, 200)
         date = (timezone.localtime() + timedelta(days=2)).strftime("%Y-%m-%dT%H:%M")
-        r = c.post(url, {"date_prevue": date})
+        r = c.post(url, {"debut": date, "duree_minutes": 30, "type": "visio"})
         self.assertEqual(r.status_code, 302)
         self.assertEqual(Entretien.objects.count(), 2)
 
     def test_date_passee_refusee(self):
+        self._premier_entretien_termine()
         url = reverse("entretiens:planifier", args=[self.candidature.pk])
         c = Client(); c.force_login(self.rec)
         date = (timezone.localtime() - timedelta(days=1)).strftime("%Y-%m-%dT%H:%M")
-        r = c.post(url, {"date_prevue": date})
+        r = c.post(url, {"debut": date, "duree_minutes": 30, "type": "visio"})
         self.assertEqual(r.status_code, 200)  # réaffiche le formulaire avec l'erreur
+        self.assertEqual(Entretien.objects.count(), 1)
+
+    def test_planifier_redirige_vers_l_entretien_actif_existant(self):
+        url = reverse("entretiens:planifier", args=[self.candidature.pk])
+        c = Client(); c.force_login(self.rec)
+        self.assertRedirects(c.get(url), self.e.get_absolute_url(), fetch_redirect_response=False)
         self.assertEqual(Entretien.objects.count(), 1)
 
     def test_salle_acces(self):
@@ -108,6 +123,33 @@ class VuesTests(TestCase):
         self.assertIsNotNone(self.e.date_fin)
         # entretien terminé : la salle redirige
         self.assertEqual(c.get(reverse("entretiens:salle", args=[self.e.room_id])).status_code, 302)
+
+
+    def test_salle_refusee_tant_que_le_candidat_n_a_pas_confirme(self):
+        self.e.statut = Entretien.Statut.PROPOSE
+        self.e.save()
+        url = reverse("entretiens:salle", args=[self.e.room_id])
+        for u in (self.rec, self.cand):
+            c = Client(); c.force_login(u)
+            r = c.get(url)
+            self.assertRedirects(r, self.e.get_absolute_url(), fetch_redirect_response=False)
+        self.e.refresh_from_db()
+        self.assertEqual(self.e.statut, Entretien.Statut.PROPOSE)  # personne n'a démarré l'entretien
+
+    def test_ancien_nom_date_prevue_toujours_accepte(self):
+        """Le module de Dhia utilisait `date_prevue` : l'alias évite de casser son code."""
+        e = Entretien.objects.create(candidature=self.candidature, date_prevue=timezone.now() + timedelta(days=3))
+        self.assertEqual(e.date_prevue, e.debut)
+        self.assertEqual(e.fin - e.debut, timedelta(minutes=30))
+
+    def test_enregistrement_visible_dans_la_page_detail_du_recruteur_seulement(self):
+        c = Client(); c.force_login(self.rec)
+        c.post(reverse("entretiens:enregistrement_upload", args=[self.e.room_id]),
+               {"enregistrement": SimpleUploadedFile("entretien.webm", b"x", content_type="video/webm")})
+        url_voir = reverse("entretiens:enregistrement_voir", args=[self.e.room_id])
+        self.assertContains(c.get(self.e.get_absolute_url()), url_voir)
+        c = Client(); c.force_login(self.cand)
+        self.assertNotContains(c.get(self.e.get_absolute_url()), url_voir)
 
 
 def communicator(entretien, user):

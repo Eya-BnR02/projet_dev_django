@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Vérifier mon téléphone — RecrutIA{% endblock %}
+{% block content %}
+<div class="row justify-content-center"><div class="col-md-6 col-lg-5"><div class="card p-4">
+    <h3 class="mb-3">Vérifier mon téléphone</h3>
+    {% if user.telephone_verifie %}
+        <div class="alert alert-success">✔ Le numéro <strong>{{ user.telephone }}</strong> est vérifié.</div>
+        <a href="{% url 'accounts:dashboard' %}" class="btn btn-primary">Retour au tableau de bord</a>
+    {% else %}
+        <form method="post" class="mb-4">{% csrf_token %}
+            <input type="hidden" name="action" value="envoyer">
+            <label class="form-label">Votre numéro</label>
+            <input type="tel" name="telephone" class="form-control mb-2" value="{{ user.telephone }}" placeholder="+216 20 123 456" required>
+            <button class="btn btn-outline-primary w-100">{% if attente %}Renvoyer un code{% else %}Envoyer le code par SMS{% endif %}</button>
+        </form>
+        {% if attente %}
+        <form method="post">{% csrf_token %}
+            <input type="hidden" name="action" value="verifier">
+            <label class="form-label">Code reçu ({{ attente.telephone }})</label>
+            <input type="text" name="code" class="form-control form-control-lg text-center mb-2" inputmode="numeric"
+                   autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" placeholder="••••••" style="letter-spacing:.4em" required autofocus>
+            <div class="form-text mb-3">Valable jusqu'à {{ attente.expire_le|time:"H:i" }}. 5 essais maximum.</div>
+            <button class="btn btn-primary w-100">Valider</button>
+        </form>
+        {% endif %}
+    {% endif %}
+</div></div></div>
+{% endblock %}

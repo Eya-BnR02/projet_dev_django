@@ -7,6 +7,7 @@
     <title>{% block title %}RecrutIA{% endblock %}</title>
     <link href="{% static 'vendor/bootstrap/css/bootstrap.min.css' %}" rel="stylesheet">
     <link href="{% static 'css/style.css' %}" rel="stylesheet">
+    <link href="{% static 'css/modules.css' %}" rel="stylesheet">
 </head>
 <body>
 
@@ -24,14 +25,21 @@
                     {% if user.is_recruteur %}
                         <li class="nav-item"><a class="nav-link" href="{% url 'offres:creer' %}">Publier une offre</a></li>
                     {% endif %}
-                    {% if user.is_staff %}
+                    {% if user.is_candidat %}
+                        <li class="nav-item"><a class="nav-link" href="{% url 'matching:recommandations' %}">Recommandations</a></li>
+                    {% endif %}
+                    {% if user.is_recruteur or user.is_candidat %}
+                        <li class="nav-item"><a class="nav-link" href="{% url 'entretiens:calendrier' %}">Calendrier</a></li>
+                    {% endif %}
+                    {% if user.is_admin %}
                         <li class="nav-item"><a class="nav-link" href="{% url 'dashboard:accueil' %}">Administration</a></li>
                     {% endif %}
                 {% endif %}
             </ul>
             <ul class="navbar-nav">
                 {% if user.is_authenticated %}
-                    <li class="nav-item"><a class="nav-link" href="{% url 'accounts:modifier_profil' %}">{{ user.get_full_name|default:user.username }}</a></li>
+                    {% include "notifications/_cloche.html" %}
+                    <li class="nav-item"><a class="nav-link" href="{% url 'accounts:mon_profil' %}">{{ user.get_full_name|default:user.username }}</a></li>
                     <li class="nav-item">
                         <form method="post" action="{% url 'accounts:logout' %}" class="d-inline">
                             {% csrf_token %}
@@ -57,9 +65,12 @@
         {% endfor %}
     {% endif %}
 
+    {% include "accounts/_bandeau.html" %}
     {% block content %}{% endblock %}
 </div>
 
 <script src="{% static 'vendor/bootstrap/js/bootstrap.bundle.min.js' %}"></script>
+<script src="{% static 'js/notifications.js' %}" defer></script>
+{% block extra_js %}{% endblock %}
 </body>
 </html>

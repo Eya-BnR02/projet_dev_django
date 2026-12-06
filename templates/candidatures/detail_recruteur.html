@@ -23,6 +23,13 @@
             <a href="{% url 'matching:classement_offre' candidature.offre.pk %}" class="btn btn-sm btn-outline-primary mt-2">Score de matching CV / offre</a>
 
             <hr>
+            {% with entretien=candidature.entretiens.last %}
+                {% if entretien and entretien.est_a_venir %}
+                    <a href="{{ entretien.get_absolute_url }}" class="btn btn-outline-success w-100 mb-3">📅 Entretien le {{ entretien.debut|date:"d/m à H:i" }} ({{ entretien.get_statut_display }})</a>
+                {% else %}
+                    <a href="{% url 'entretiens:planifier' candidature.pk %}" class="btn btn-success w-100 mb-3">📅 Planifier un entretien</a>
+                {% endif %}
+            {% endwith %}
             <h6>Décision</h6>
             <form method="post">
                 {% csrf_token %}

@@ -8,6 +8,7 @@
     <div class="col-6 col-md-3"><div class="card p-3 h-100"><div class="text-muted small">Recruteurs</div><div class="fs-2 fw-bold">{{ nb_recruteurs }}</div></div></div>
     <div class="col-6 col-md-3"><div class="card p-3 h-100"><div class="text-muted small">Offres (ouvertes)</div><div class="fs-2 fw-bold">{{ nb_offres }} <span class="fs-6 text-muted">({{ nb_offres_ouvertes }})</span></div></div></div>
     <div class="col-6 col-md-3"><div class="card p-3 h-100"><div class="text-muted small">Candidatures</div><div class="fs-2 fw-bold">{{ nb_candidatures }}</div></div></div>
+    <div class="col-6 col-md-3"><div class="card p-3 h-100"><div class="text-muted small">Entretiens (à venir)</div><div class="fs-2 fw-bold">{{ nb_entretiens }} <span class="fs-6 text-muted">({{ nb_entretiens_a_venir }})</span></div></div></div>
     <div class="col-6 col-md-3"><div class="card p-3 h-100"><div class="text-muted small">Matching CV / offre moyen</div><div class="fs-2 fw-bold">{% if match_moyen is not None %}{{ match_moyen|floatformat:0 }}<span class="fs-6 text-muted">/100</span>{% else %}—{% endif %}</div></div></div>
     <div class="col-6 col-md-3"><div class="card p-3 h-100"><div class="text-muted small">Note IA (questionnaire) moyenne</div><div class="fs-2 fw-bold">{% if note_ia_moyenne is not None %}{{ note_ia_moyenne|floatformat:0 }}<span class="fs-6 text-muted">/100</span>{% else %}—{% endif %}</div></div></div>
 </div>

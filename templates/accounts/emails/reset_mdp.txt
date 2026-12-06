@@ -1,0 +1,8 @@
+{% autoescape off %}Bonjour {{ user.get_full_name|default:user.username }},
+
+Vous avez demandé à réinitialiser votre mot de passe RecrutIA. Cliquez sur ce lien :
+
+{{ protocol }}://{{ domain }}{% url 'accounts:password_reset_confirm' uidb64=uid token=token %}
+
+Si vous n'êtes pas à l'origine de cette demande, ignorez ce message.
+{% endautoescape %}

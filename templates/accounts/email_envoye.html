@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Vérifiez votre boîte mail — RecrutIA{% endblock %}
+{% block content %}
+<div class="row justify-content-center"><div class="col-md-6 col-lg-5"><div class="card p-4">
+<h3 class="mb-3">Vérifiez votre boîte mail</h3>
+<p>Nous avons envoyé un lien de confirmation{% if email %} à <strong>{{ email }}</strong>{% endif %}. Cliquez dessus pour activer votre compte (valable 3 jours).</p>
+<p class="small text-muted mb-3">Rien reçu ? Regardez dans les spams, ou demandez un nouveau lien.</p>
+<a href="{% url 'accounts:renvoyer_verification' %}" class="btn btn-outline-primary">Renvoyer le lien</a>
+</div></div></div>
+{% endblock %}

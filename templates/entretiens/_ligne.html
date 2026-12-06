@@ -1,0 +1,22 @@
+{# Une ligne d'entretien. Variables : e (Entretien), user #}
+<div class="d-flex align-items-center gap-2 mb-2">
+    <a href="{{ e.get_absolute_url }}" class="ri-notif-item rounded border flex-grow-1">
+        <span class="ri-date-badge">
+            <span class="d">{{ e.debut|date:"d" }}</span><span class="m">{{ e.debut|date:"M" }}</span>
+        </span>
+        <span class="flex-grow-1">
+            <span class="d-block fw-semibold">
+                {% if user.is_recruteur %}{{ e.candidat.get_full_name|default:e.candidat.username }}{% else %}{{ e.recruteur.recruteur_profile.entreprise|default:e.recruteur.username }}{% endif %}
+                <span class="text-muted fw-normal">· {{ e.candidature.offre.titre }}</span>
+            </span>
+            <span class="d-block small text-muted">{{ e.debut|date:"l H:i" }} – {{ e.fin|date:"H:i" }} · {{ e.get_type_display }}</span>
+        </span>
+        <span class="ri-pill ri-pill-{{ e.statut }}">{{ e.get_statut_display }}</span>
+    </a>
+    {% if e.type == "visio" and e.est_actif and e.peut_rejoindre %}
+        <a href="{% url 'entretiens:salle' e.room_id %}" class="btn btn-success btn-sm text-nowrap">🎥 Rejoindre</a>
+    {% endif %}
+    {% if user.is_recruteur and e.enregistrement %}
+        <a href="{% url 'entretiens:enregistrement_voir' e.room_id %}" target="_blank" class="btn btn-outline-secondary btn-sm text-nowrap">🎞 Enregistrement</a>
+    {% endif %}
+</div>

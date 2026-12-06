@@ -41,6 +41,15 @@
                 <div class="mb-3">
                     <label class="form-label">{{ form.email.label }}</label>
                     {{ form.email }}
+                    {% if form.email.errors %}<div class="text-danger small">{{ form.email.errors }}</div>{% endif %}
+                    <div class="form-text">Un lien de confirmation vous sera envoyé.</div>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">{{ form.telephone.label }}</label>
+                    {{ form.telephone }}
+                    {% if form.telephone.errors %}<div class="text-danger small">{{ form.telephone.errors }}</div>{% endif %}
+                    <div class="form-text">{{ form.telephone.help_text }}</div>
                 </div>
 
                 <div class="mb-3">

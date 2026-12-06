@@ -1,37 +1,334 @@
 {% extends "base.html" %}
 {% block title %}Accueil — RecrutIA{% endblock %}
-{% block content %}
-<div class="p-5 mb-4 bg-white rounded-3 shadow-sm">
-    <h1 class="display-6 fw-bold">RecrutIA</h1>
-    <p class="col-md-8 fs-5">
-        Le réseau social de recrutement
-    </p>
-    {% if user.is_authenticated %}
-        <a href="{% url 'accounts:dashboard' %}" class="btn btn-primary btn-lg">Accéder à mon tableau de bord</a>
-    {% else %}
-        <a href="{% url 'accounts:inscription' %}" class="btn btn-primary btn-lg me-2">Créer un compte</a>
-        <a href="{% url 'accounts:login' %}" class="btn btn-outline-secondary btn-lg">Se connecter</a>
-    {% endif %}
-</div>
 
-<div class="row g-4">
-    <div class="col-md-4">
-        <div class="card p-4 h-100">
-            <h5>👤 Candidat</h5>
-            <p class="text-muted">Créez votre profil, postulez aux offres et répondez aux questions de l'IA.</p>
+{% block content %}
+{% comment %}
+   Page d'accueil RecrutIA.
+   Styles auto-contenus (préfixe .home-) : rien à ajouter dans les fichiers CSS.
+   Les couleurs reprennent les variables --ri-* de static/css/modules.css
+   (si une variable n'existe pas, la valeur après la virgule est utilisée).
+{% endcomment %}
+<style>
+    .home { --h-primary: var(--ri-primary, #4f46e5); --h-soft: var(--ri-primary-soft, #eef0ff);
+            --h-accent: var(--ri-accent, #14b8a6); --h-warn: var(--ri-warn, #f59e0b);
+            --h-ink: var(--ri-ink, #1f2430); --h-muted: var(--ri-muted, #6b7280);
+            --h-border: var(--ri-border, #e6e8f0); --h-shadow: var(--ri-shadow, 0 6px 24px rgba(31,36,48,.07)); }
+
+    /* ---------- Boutons ---------- */
+    .home .h-btn { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; padding: .85rem 1.6rem;
+                   border-radius: 999px; font-weight: 600; text-decoration: none; border: 2px solid transparent;
+                   transition: transform .15s ease, box-shadow .15s ease, background .15s ease, color .15s ease; }
+    .home .h-btn:hover { transform: translateY(-2px); }
+    .home .h-btn-light { background: #fff; color: var(--h-primary); box-shadow: 0 8px 20px rgba(15,10,60,.25); }
+    .home .h-btn-light:hover { color: var(--h-primary); box-shadow: 0 12px 26px rgba(15,10,60,.32); }
+    .home .h-btn-ghost { color: #fff; border-color: rgba(255,255,255,.55); background: rgba(255,255,255,.08); }
+    .home .h-btn-ghost:hover { color: #fff; background: rgba(255,255,255,.18); border-color: #fff; }
+    .home .h-btn-primary { background: var(--h-primary); color: #fff; box-shadow: 0 8px 18px rgba(79,70,229,.3); }
+    .home .h-btn-primary:hover { color: #fff; box-shadow: 0 12px 24px rgba(79,70,229,.4); }
+    .home .h-btn-outline { color: var(--h-primary); border-color: var(--h-primary); background: transparent; }
+    .home .h-btn-outline:hover { background: var(--h-primary); color: #fff; }
+
+    /* ---------- Hero ---------- */
+    .home-hero { position: relative; overflow: hidden; border-radius: 28px; color: #fff;
+                 padding: clamp(2rem, 5vw, 4rem) clamp(1.25rem, 4vw, 3.5rem) clamp(4.5rem, 7vw, 6rem);
+                 background: radial-gradient(900px 400px at 100% 0%, rgba(168,85,247,.55), transparent 60%),
+                             radial-gradient(700px 400px at 0% 100%, rgba(20,184,166,.35), transparent 60%),
+                             linear-gradient(135deg, #3730c9 0%, #4f46e5 50%, #6d3df0 100%);
+                 box-shadow: 0 20px 50px rgba(79,70,229,.28); }
+    .home-hero::before { content: ""; position: absolute; inset: 0; pointer-events: none; opacity: .5;
+                         background-image: radial-gradient(rgba(255,255,255,.18) 1px, transparent 1px); background-size: 22px 22px;
+                         -webkit-mask-image: linear-gradient(to bottom, #000, transparent 75%); mask-image: linear-gradient(to bottom, #000, transparent 75%); }
+    .home-hero > .row { position: relative; z-index: 1; }
+    .home-pill { display: inline-flex; align-items: center; gap: .5rem; padding: .35rem .9rem; border-radius: 999px; font-size: .85rem; font-weight: 600;
+                 background: rgba(255,255,255,.14); border: 1px solid rgba(255,255,255,.28); backdrop-filter: blur(4px); }
+    .home-pill .dot { width: 8px; height: 8px; border-radius: 50%; background: #5eead4; box-shadow: 0 0 0 4px rgba(94,234,212,.25); }
+    .home-hero h1 { font-weight: 800; letter-spacing: -.02em; line-height: 1.12; font-size: clamp(2rem, 4.6vw, 3.4rem); margin: 1.1rem 0 1rem; }
+    .home-hero h1 .accent { background: linear-gradient(90deg, #a5f3fc, #fde68a); -webkit-background-clip: text; background-clip: text; color: transparent; }
+    .home-hero .lead { color: rgba(255,255,255,.86); max-width: 38rem; font-size: clamp(1rem, 1.6vw, 1.2rem); }
+    .home-hero .home-cta { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 1.75rem; }
+    .home-hero .home-trust { margin-top: 1.25rem; font-size: .88rem; color: rgba(255,255,255,.75); display: flex; flex-wrap: wrap; gap: .4rem 1.25rem; }
+    .home-hero .home-trust span::before { content: "✓"; margin-right: .4rem; color: #5eead4; font-weight: 700; }
+
+    /* ---------- Illustration (fausse carte de candidature) ---------- */
+    .home-mock { position: relative; max-width: 400px; margin: 3.25rem auto 3.25rem; }
+    .home-mock-card { background: #fff; color: var(--h-ink); border-radius: 20px; padding: 1.25rem; box-shadow: 0 24px 50px rgba(10,6,50,.35); }
+    .home-mock-top { display: flex; align-items: center; gap: .85rem; }
+    .home-avatar { width: 46px; height: 46px; border-radius: 14px; display: grid; place-items: center; font-weight: 700; color: #fff;
+                   background: linear-gradient(135deg, #4f46e5, #a855f7); flex: none; }
+    .home-mock-top .name { font-weight: 700; line-height: 1.2; }
+    .home-mock-top .role { font-size: .82rem; color: var(--h-muted); }
+    .home-ring { --v: 87; margin-left: auto; width: 56px; height: 56px; border-radius: 50%; display: grid; place-items: center; flex: none; position: relative;
+                 background: conic-gradient(var(--h-accent) calc(var(--v) * 1%), #e8eaf3 0); }
+    .home-ring::before { content: ""; position: absolute; inset: 6px; background: #fff; border-radius: 50%; }
+    .home-ring b { position: relative; font-size: .95rem; }
+    .home-mock .chips { display: flex; flex-wrap: wrap; gap: .4rem; margin: 1rem 0; }
+    .home-mock .chips span { background: var(--h-soft); color: var(--h-primary); border-radius: 999px; padding: .2rem .7rem; font-size: .8rem; font-weight: 600; }
+    .home-bar { height: 8px; border-radius: 999px; background: #eceef6; overflow: hidden; margin-top: .5rem; }
+    .home-bar i { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--h-primary), var(--h-accent)); }
+    .home-mock .meta { display: flex; justify-content: space-between; font-size: .8rem; color: var(--h-muted); }
+    .home-float { position: absolute; display: flex; align-items: center; gap: .6rem; background: #fff; color: var(--h-ink); padding: .6rem .9rem;
+                  border-radius: 14px; box-shadow: 0 14px 30px rgba(10,6,50,.3); font-size: .82rem; line-height: 1.25; animation: home-float 5s ease-in-out infinite; }
+    .home-float .ico { width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; font-size: 1.05rem; flex: none; }
+    .home-float small { display: block; color: var(--h-muted); }
+    .home-float.f1 { top: -40px; right: -12px; }
+    .home-float.f1 .ico { background: #dcfce7; }
+    .home-float.f2 { bottom: -44px; left: -20px; animation-delay: -2.2s; }
+    .home-float.f2 .ico { background: #fef3c7; }
+    .home-tag { position: absolute; top: -26px; left: 6px; font-size: .68rem; letter-spacing: .1em; text-transform: uppercase; color: rgba(255,255,255,.7); }
+    @keyframes home-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+
+    /* ---------- Bandeau de chiffres (chevauche le hero) ---------- */
+    .home-stats { position: relative; z-index: 2; margin: -3rem clamp(.75rem, 4vw, 3rem) 0; background: #fff; border-radius: 20px; padding: 1.25rem 1rem;
+                  box-shadow: var(--h-shadow); border: 1px solid var(--h-border); }
+    .home-stat { text-align: center; padding: .5rem .75rem; }
+    .home-stat b { display: block; font-size: clamp(1.5rem, 3vw, 2rem); font-weight: 800; color: var(--h-primary); line-height: 1.1; }
+    .home-stat span { font-size: .85rem; color: var(--h-muted); }
+
+    /* ---------- Titres de section ---------- */
+    .home-section { margin-top: clamp(3rem, 6vw, 4.5rem); }
+    .home-kicker { text-transform: uppercase; letter-spacing: .12em; font-size: .78rem; font-weight: 700; color: var(--h-primary); }
+    .home-title { font-weight: 800; letter-spacing: -.01em; font-size: clamp(1.5rem, 3vw, 2.1rem); margin: .35rem 0 .5rem; color: var(--h-ink); }
+    .home-sub { color: var(--h-muted); max-width: 40rem; margin: 0 auto; }
+
+    /* ---------- Étapes ---------- */
+    .home-steps { position: relative; }
+    .home-step { position: relative; text-align: center; padding: 0 .5rem; }
+    .home-step .num { width: 56px; height: 56px; margin: 0 auto 1rem; border-radius: 18px; display: grid; place-items: center; font-weight: 800; font-size: 1.25rem; color: #fff;
+                      background: linear-gradient(135deg, var(--h-primary), #7c3aed); box-shadow: 0 10px 20px rgba(79,70,229,.3); position: relative; z-index: 1; }
+    .home-step h3 { font-size: 1.05rem; font-weight: 700; margin-bottom: .35rem; }
+    .home-step p { font-size: .9rem; color: var(--h-muted); margin: 0; }
+    @media (min-width: 992px) {
+        .home-step:not(:last-child)::after { content: ""; position: absolute; top: 28px; left: calc(50% + 40px); width: calc(100% - 80px);
+                                              border-top: 2px dashed #c9cdf5; }
+    }
+
+    /* ---------- Cartes (rôles + fonctionnalités) ---------- */
+    .home-card { height: 100%; background: #fff; border: 1px solid var(--h-border); border-radius: 20px; padding: 1.75rem; position: relative; overflow: hidden;
+                 box-shadow: 0 1px 4px rgba(0,0,0,.05); transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease; }
+    .home-card:hover { transform: translateY(-5px); box-shadow: var(--h-shadow); border-color: #d5d8f5; }
+    .home-card .bar { position: absolute; left: 0; right: 0; top: 0; height: 5px; background: var(--c, var(--h-primary)); }
+    .home-card .ico { width: 52px; height: 52px; border-radius: 16px; display: grid; place-items: center; font-size: 1.5rem; margin-bottom: 1rem;
+                      background: var(--c-soft, var(--h-soft)); }
+    .home-card h3 { font-size: 1.2rem; font-weight: 700; margin-bottom: .4rem; }
+    .home-card p { color: var(--h-muted); margin-bottom: 0; }
+    .home-card.is-candidat { --c: #4f46e5; --c-soft: #eef0ff; }
+    .home-card.is-recruteur { --c: #0ea5e9; --c-soft: #e0f2fe; }
+    .home-card.is-ia { --c: #14b8a6; --c-soft: #ccfbf1; }
+    .home-list { list-style: none; padding: 0; margin: 1rem 0 0; display: grid; gap: .55rem; }
+    .home-list li { display: flex; gap: .6rem; font-size: .92rem; color: #3b4150; }
+    .home-list li::before { content: "✓"; flex: none; width: 20px; height: 20px; margin-top: 1px; border-radius: 50%; display: grid; place-items: center;
+                            font-size: .72rem; font-weight: 800; color: #fff; background: var(--c, var(--h-primary)); }
+    .home-feature .ico { width: 46px; height: 46px; font-size: 1.3rem; }
+    .home-feature h3 { font-size: 1.05rem; }
+    .home-feature p { font-size: .92rem; }
+
+    /* ---------- Bandeau final ---------- */
+    .home-final { position: relative; overflow: hidden; margin-top: clamp(3rem, 6vw, 4.5rem); border-radius: 28px; text-align: center; color: #fff;
+                  padding: clamp(2rem, 5vw, 3.5rem) 1.5rem;
+                  background: radial-gradient(600px 300px at 90% 0%, rgba(168,85,247,.5), transparent 60%),
+                              linear-gradient(135deg, #1f2430, #2e2a6b 60%, #4f46e5); box-shadow: 0 20px 50px rgba(31,36,48,.25); }
+    .home-final h2 { font-weight: 800; letter-spacing: -.01em; font-size: clamp(1.5rem, 3.2vw, 2.2rem); margin-bottom: .5rem; }
+    .home-final p { color: rgba(255,255,255,.8); max-width: 34rem; margin: 0 auto 1.5rem; }
+    .home-final .home-cta { display: flex; flex-wrap: wrap; justify-content: center; gap: .75rem; }
+
+    /* ---------- Apparition douce ---------- */
+    .home .reveal { opacity: 0; transform: translateY(18px); animation: home-rise .7s ease forwards; }
+    .home .reveal.d1 { animation-delay: .08s; } .home .reveal.d2 { animation-delay: .18s; } .home .reveal.d3 { animation-delay: .3s; }
+    @keyframes home-rise { to { opacity: 1; transform: none; } }
+    @media (prefers-reduced-motion: reduce) {
+        .home .reveal { opacity: 1; transform: none; animation: none; }
+        .home-float { animation: none; }
+        .home .h-btn, .home-card { transition: none; }
+    }
+    @media (max-width: 575.98px) {
+        .home-hero { border-radius: 20px; }
+        .home-float.f1 { right: -4px; } .home-float.f2 { left: -4px; }
+        .home .h-btn { width: 100%; }
+    }
+</style>
+
+<div class="home">
+
+    {# ============================== HERO ============================== #}
+    <section class="home-hero">
+        <div class="row align-items-center g-4">
+            <div class="col-lg-7 reveal">
+                <span class="home-pill">
+                    <span class="dot"></span>
+                    {% if user.is_authenticated %}Bonjour {{ user.first_name|default:user.username }} 👋{% else %}Recrutement intelligent propulsé par l'IA{% endif %}
+                </span>
+                <h1>Le réseau social où les bons profils rencontrent <span class="accent">les bonnes offres</span></h1>
+                <p class="lead">
+                    RecrutIA réunit candidats et recruteurs : matching CV&nbsp;↔&nbsp;offre, questions générées par l'IA,
+                    calendrier d'entretiens et visioconférence intégrée — au même endroit.
+                </p>
+                <div class="home-cta">
+                    {% if user.is_authenticated %}
+                        <a href="{% url 'accounts:dashboard' %}" class="h-btn h-btn-light">Accéder à mon tableau de bord →</a>
+                        <a href="{% url 'offres:liste' %}" class="h-btn h-btn-ghost">Voir les offres</a>
+                    {% else %}
+                        <a href="{% url 'accounts:inscription' %}" class="h-btn h-btn-light">Créer un compte →</a>
+                        <a href="{% url 'accounts:login' %}" class="h-btn h-btn-ghost">Se connecter</a>
+                    {% endif %}
+                </div>
+                <div class="home-trust">
+                    <span>Profils vérifiés par e-mail et téléphone</span>
+                    <span>Notes IA pour aider la décision</span>
+                    <span>Visio sans application à installer</span>
+                </div>
+            </div>
+
+            <div class="col-lg-5 reveal d2">
+                <div class="home-mock" aria-hidden="true">
+                    <div class="home-float f1"><span class="ico">🔔</span><span><b>Nouvelle candidature</b><small>Développeur Django</small></span></div>
+                    <div class="home-mock-card">
+                        <span class="home-tag">Exemple</span>
+                        <div class="home-mock-top">
+                            <div class="home-avatar">Y</div>
+                            <div><div class="name">Yassine C.</div><div class="role">Ingénieur logiciel</div></div>
+                            <div class="home-ring" style="--v: 87"><b>87</b></div>
+                        </div>
+                        <div class="chips"><span>Python</span><span>Django</span><span>SQL</span><span>Docker</span></div>
+                        <div class="meta"><span>Matching CV ↔ offre</span><b>87 / 100</b></div>
+                        <div class="home-bar"><i style="width: 87%"></i></div>
+                    </div>
+                    <div class="home-float f2"><span class="ico">🎥</span><span><b>Entretien confirmé</b><small>Demain · 10:00 · Visio</small></span></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    {# ============================== CHIFFRES ============================== #}
+    <div class="home-stats reveal d3">
+        <div class="row g-2">
+            <div class="col-6 col-md-3"><div class="home-stat"><b>10</b><span>questions IA par offre</span></div></div>
+            <div class="col-6 col-md-3"><div class="home-stat"><b>0–100</b><span>score de matching CV / offre</span></div></div>
+            <div class="col-6 col-md-3"><div class="home-stat"><b>3 h</b><span>rappel avant chaque entretien</span></div></div>
+            <div class="col-6 col-md-3"><div class="home-stat"><b>1 clic</b><span>pour rejoindre la visio</span></div></div>
         </div>
     </div>
-    <div class="col-md-4">
-        <div class="card p-4 h-100">
-            <h5>🏢 Recruteur</h5>
-            <p class="text-muted">Publiez vos offres et consultez les candidatures triées par note IA.</p>
+
+    {# ============================== COMMENT ÇA MARCHE ============================== #}
+    <section class="home-section">
+        <div class="text-center mb-4">
+            <div class="home-kicker">Comment ça marche</div>
+            <h2 class="home-title">De la candidature à l'entretien en 4 étapes</h2>
+            <p class="home-sub">Un parcours simple, pour le candidat comme pour le recruteur.</p>
         </div>
-    </div>
-    <div class="col-md-4">
-        <div class="card p-4 h-100">
-            <h5>🤖 Module IA</h5>
-            <p class="text-muted">10 questions générées par offre, évaluées automatiquement pour aider la décision.</p>
+        <div class="row g-4 home-steps">
+            <div class="col-sm-6 col-lg-3 home-step">
+                <div class="num">1</div>
+                <h3>Créez votre compte</h3>
+                <p>Inscrivez-vous comme candidat ou recruteur, puis vérifiez votre e-mail et votre téléphone.</p>
+            </div>
+            <div class="col-sm-6 col-lg-3 home-step">
+                <div class="num">2</div>
+                <h3>Publiez ou postulez</h3>
+                <p>Le recruteur publie une offre ; le candidat envoie son CV et répond aux questions de l'IA.</p>
+            </div>
+            <div class="col-sm-6 col-lg-3 home-step">
+                <div class="num">3</div>
+                <h3>L'IA évalue</h3>
+                <p>Chaque candidature reçoit une note et un score de matching pour éclairer la décision.</p>
+            </div>
+            <div class="col-sm-6 col-lg-3 home-step">
+                <div class="num">4</div>
+                <h3>Échangez en entretien</h3>
+                <p>Proposition de créneau, confirmation, rappel, puis visioconférence directement sur la plateforme.</p>
+            </div>
         </div>
-    </div>
+    </section>
+
+    {# ============================== POUR QUI ============================== #}
+    <section class="home-section">
+        <div class="text-center mb-4">
+            <div class="home-kicker">Pour qui ?</div>
+            <h2 class="home-title">Une plateforme, deux profils, une IA</h2>
+        </div>
+        <div class="row g-4">
+            <div class="col-md-4">
+                <div class="home-card is-candidat">
+                    <span class="bar"></span>
+                    <div class="ico">👤</div>
+                    <h3>Candidat</h3>
+                    <p>Créez votre profil, postulez aux offres et répondez aux questions de l'IA.</p>
+                    <ul class="home-list">
+                        <li>Profil complet et CV en PDF</li>
+                        <li>Offres recommandées selon votre CV</li>
+                        <li>Confirmation des entretiens en un clic</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="home-card is-recruteur">
+                    <span class="bar"></span>
+                    <div class="ico">🏢</div>
+                    <h3>Recruteur</h3>
+                    <p>Publiez vos offres et consultez les candidatures triées par note IA.</p>
+                    <ul class="home-list">
+                        <li>Classement matching CV / offre</li>
+                        <li>Calendrier et créneaux suggérés</li>
+                        <li>Visio avec enregistrement privé</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="home-card is-ia">
+                    <span class="bar"></span>
+                    <div class="ico">🤖</div>
+                    <h3>Module IA</h3>
+                    <p>10 questions générées par offre, évaluées automatiquement pour aider la décision.</p>
+                    <ul class="home-list">
+                        <li>Questions adaptées à chaque offre</li>
+                        <li>Réponses notées automatiquement</li>
+                        <li>Analyse du CV pour le matching</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    {# ============================== FONCTIONNALITÉS ============================== #}
+    <section class="home-section">
+        <div class="text-center mb-4">
+            <div class="home-kicker">Fonctionnalités</div>
+            <h2 class="home-title">Tout le recrutement au même endroit</h2>
+            <p class="home-sub">Plus besoin de jongler entre l'e-mail, l'agenda et un outil de visio.</p>
+        </div>
+        <div class="row g-4">
+            <div class="col-md-6 col-lg-4"><div class="home-card home-feature"><div class="ico">🎯</div><h3>Matching CV / offre</h3><p>Un score sur 100 calculé à partir du contenu du CV et des compétences demandées.</p></div></div>
+            <div class="col-md-6 col-lg-4"><div class="home-card home-feature"><div class="ico">🗓️</div><h3>Calendrier intelligent</h3><p>Créneaux suggérés, détection des conflits, disponibilités du recruteur et export .ics.</p></div></div>
+            <div class="col-md-6 col-lg-4"><div class="home-card home-feature"><div class="ico">🎥</div><h3>Visioconférence intégrée</h3><p>Salle privée réservée aux deux participants, avec enregistrement visible uniquement par le recruteur.</p></div></div>
+            <div class="col-md-6 col-lg-4"><div class="home-card home-feature"><div class="ico">🔔</div><h3>Notifications</h3><p>Cloche en temps réel, e-mails et rappel 3 h avant chaque entretien.</p></div></div>
+            <div class="col-md-6 col-lg-4"><div class="home-card home-feature"><div class="ico">🔒</div><h3>Comptes vérifiés</h3><p>Vérification de l'adresse e-mail et du téléphone (code SMS) à l'inscription.</p></div></div>
+            <div class="col-md-6 col-lg-4"><div class="home-card home-feature"><div class="ico">📊</div><h3>Tableau de bord admin</h3><p>Statistiques, gestion des utilisateurs, des offres et des candidatures.</p></div></div>
+        </div>
+    </section>
+
+    {# ============================== APPEL À L'ACTION ============================== #}
+    <section class="home-final">
+        {% if user.is_authenticated %}
+            <h2>Content de vous revoir, {{ user.first_name|default:user.username }} !</h2>
+            <p>Reprenez là où vous vous étiez arrêté.</p>
+            <div class="home-cta">
+                <a href="{% url 'accounts:dashboard' %}" class="h-btn h-btn-light">Mon tableau de bord</a>
+                {% if user.is_recruteur %}
+                    <a href="{% url 'offres:creer' %}" class="h-btn h-btn-ghost">Publier une offre</a>
+                    <a href="{% url 'entretiens:calendrier' %}" class="h-btn h-btn-ghost">Mon calendrier</a>
+                {% elif user.is_candidat %}
+                    <a href="{% url 'matching:recommandations' %}" class="h-btn h-btn-ghost">Offres recommandées</a>
+                    <a href="{% url 'entretiens:calendrier' %}" class="h-btn h-btn-ghost">Mon calendrier</a>
+                {% endif %}
+            </div>
+        {% else %}
+            <h2>Prêt à trouver le bon match ?</h2>
+            <p>Créez votre compte en quelques minutes et laissez l'IA vous aider à recruter ou à être recruté.</p>
+            <div class="home-cta">
+                <a href="{% url 'accounts:inscription' %}" class="h-btn h-btn-light">Créer un compte →</a>
+                <a href="{% url 'accounts:login' %}" class="h-btn h-btn-ghost">Se connecter</a>
+            </div>
+        {% endif %}
+    </section>
+
 </div>
 {% endblock %}

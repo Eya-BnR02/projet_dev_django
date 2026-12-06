@@ -36,8 +36,8 @@ class VisioConsumer(AsyncWebsocketConsumer):
             await self.close(code=4401)
             return
 
-        # 2) Autorisation : recruteur ou candidat de CET entretien, non terminé
-        #    Authorization: recruiter or candidate of THIS interview, not finished
+        # 2) Autorisation : recruteur ou candidat de CET entretien, salle ouverte
+        #    Authorization: recruiter or candidate of THIS interview, room open
         if not await self.acces_autorise():
             await self.close(code=4403)
             return
@@ -89,7 +89,5 @@ class VisioConsumer(AsyncWebsocketConsumer):
             ).get(room_id=self.room_id)
         except Entretien.DoesNotExist:
             return False
-        return (
-            entretien.statut != Entretien.Statut.TERMINE
-            and entretien.peut_acceder(self.user)
-        )
+        # Participant de CET entretien + salle ouverte (confirmé / en cours, fenêtre horaire si stricte)
+        return entretien.peut_entrer_dans_la_salle(self.user)

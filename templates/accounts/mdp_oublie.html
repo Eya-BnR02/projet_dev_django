@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Mot de passe oublié — RecrutIA{% endblock %}
+{% block content %}
+<div class="row justify-content-center"><div class="col-md-6 col-lg-5"><div class="card p-4">
+<h3 class="mb-3">Mot de passe oublié</h3>
+<form method="post" novalidate>{% csrf_token %}
+<p class="small text-muted">Saisissez votre adresse e-mail : nous vous enverrons un lien pour choisir un nouveau mot de passe.</p>
+<div class="mb-3">{{ form.email }}</div>
+{{ form.email.errors }}
+<button class="btn btn-primary w-100">Envoyer le lien</button>
+</form>
+</div></div></div>
+{% endblock %}
