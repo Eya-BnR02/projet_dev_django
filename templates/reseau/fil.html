@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% load static reseau_tags %}
+{% block title %}Réseau — RecrutIA{% endblock %}
+
+{% block content %}
+<div class="row g-3">
+  <aside class="col-lg-3 order-2 order-lg-1">{% include "reseau/_menu.html" with actif="fil" %}</aside>
+
+  <main class="col-lg-6 order-1 order-lg-2">
+    <div class="rs-tabs" role="tablist">
+      <a href="{% url 'reseau:fil' %}" class="{% if onglet == 'reseau' %}is-active{% endif %}">Mon réseau</a>
+      <a href="{% url 'reseau:fil' %}?onglet=decouvrir" class="{% if onglet == 'decouvrir' %}is-active{% endif %}">Découvrir</a>
+    </div>
+
+    {% if peut_agir %}
+      <form class="ri-card rs-composer" method="post" enctype="multipart/form-data" data-rs-composer>
+        {% csrf_token %}
+        {% if form.non_field_errors %}<div class="alert alert-danger py-2 small">{{ form.non_field_errors|join:" " }}</div>{% endif %}
+        {% for champ in form %}{% if champ.errors and champ.name != "contenu" %}<div class="alert alert-danger py-2 small">{{ champ.label }} : {{ champ.errors|join:" " }}</div>{% endif %}{% endfor %}
+        {{ form.contenu }}
+        {{ form.image }}
+
+        <div class="rs-preview" data-rs-preview hidden>
+          <img src="" alt="Aperçu de l'image à publier">
+          <button type="button" aria-label="Retirer l'image">✕</button>
+        </div>
+
+        <div class="rs-friends-panel" data-rs-friends hidden>
+          {% if form.identifies.field.queryset.exists %}
+            <input type="search" class="form-control form-control-sm" data-rs-filter placeholder="Chercher un ami…" aria-label="Chercher un ami">
+            <div class="rs-friends-list">
+              {% for c in form.identifies %}
+                <label class="rs-friend-opt">{{ c.tag }}<span>{{ c.data.value.instance|nom_membre }}</span></label>
+              {% endfor %}
+            </div>
+          {% else %}
+            <p class="small text-muted mb-0">Vous n'avez pas encore d'amis à identifier. <a href="{% url 'reseau:explorer' %}">Trouvez des personnes</a> et envoyez des demandes : seuls vos amis peuvent être identifiés.</p>
+          {% endif %}
+        </div>
+
+        <div class="rs-composer-bar">
+          <button type="button" class="rs-tool" data-rs-pick-image><span aria-hidden="true">🖼</span> Photo</button>
+          <button type="button" class="rs-tool" data-rs-pick-friends><span aria-hidden="true">🏷</span> <span class="rs-label">Identifier des amis</span></button>
+          <span class="rs-count"></span>
+          <button type="submit" class="rs-btn rs-btn-solid px-3 py-2">Publier</button>
+        </div>
+      </form>
+    {% else %}
+      <div class="alert alert-info small">Les comptes administrateur peuvent consulter le réseau et supprimer les contenus inappropriés, mais ne publient pas.</div>
+    {% endif %}
+
+    {% for p in publications %}
+      {% include "reseau/_publication.html" with p=p %}
+    {% empty %}
+      <div class="ri-card rs-empty">
+        <div class="big" aria-hidden="true">🌱</div>
+        {% if onglet == "reseau" %}
+          <p class="mb-2"><strong>Votre fil est encore vide.</strong></p>
+          <p class="small mb-3">Ajoutez des amis, suivez des entreprises, ou publiez votre première actualité.</p>
+          <a class="rs-btn rs-btn-solid" href="{% url 'reseau:explorer' %}">Explorer le réseau</a>
+          <a class="rs-btn" href="{% url 'reseau:fil' %}?onglet=decouvrir">Voir « Découvrir »</a>
+        {% else %}
+          <p class="mb-0">Aucune publication pour l'instant.</p>
+        {% endif %}
+      </div>
+    {% endfor %}
+
+    {% if onglet == "decouvrir" %}{% include "reseau/_pagination.html" with page=page extra="&onglet=decouvrir" %}
+    {% else %}{% include "reseau/_pagination.html" with page=page extra="" %}{% endif %}
+  </main>
+
+  <aside class="col-lg-3 order-3">{% include "reseau/_suggestions.html" %}</aside>
+</div>
+{% endblock %}
+
+{% block extra_js %}<script src="{% static 'js/reseau.js' %}" defer></script>{% endblock %}

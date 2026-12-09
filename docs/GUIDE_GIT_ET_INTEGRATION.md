@@ -15,7 +15,7 @@
 | 9 | Les tests d'`entretiens` écrivaient dans le vrai dossier `private_media/` | Stockage relu à chaque usage → `override_settings` fonctionne |
 | 10 | Le calendrier ne faisait qu'**afficher** : impossible d'y ajouter un rendez-vous (il fallait passer par une candidature) | Bouton « + Nouvel entretien » et clic / glisser sur un créneau libre du calendrier → page `entretiens/nouveau/` (choix du candidat, créneaux suggérés, envoi de la proposition) |
 
-Résultat : `python manage.py test` → **176 tests OK**, `makemigrations --check` → rien à migrer, et parcours
+Résultat : `python manage.py test` → **176 tests OK** (252 avec le module réseau social), `makemigrations --check` → rien à migrer, et parcours
 testés dans un vrai navigateur (2 participants en visio avec caméra simulée, enregistrement, matching avec un vrai CV PDF,
 CRUD du dashboard, inscription avec e-mail + SMS, calendrier, notifications).
 

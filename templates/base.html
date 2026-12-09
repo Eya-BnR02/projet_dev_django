@@ -8,6 +8,7 @@
     <link href="{% static 'vendor/bootstrap/css/bootstrap.min.css' %}" rel="stylesheet">
     <link href="{% static 'css/style.css' %}" rel="stylesheet">
     <link href="{% static 'css/modules.css' %}" rel="stylesheet">
+    <link href="{% static 'css/reseau.css' %}" rel="stylesheet">
 </head>
 <body>
 
@@ -22,6 +23,9 @@
                 {% if user.is_authenticated %}
                     <li class="nav-item"><a class="nav-link" href="{% url 'accounts:dashboard' %}">Tableau de bord</a></li>
                     <li class="nav-item"><a class="nav-link" href="{% url 'offres:liste' %}">Offres</a></li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'reseau:fil' %}">Réseau{% if reseau_demandes_en_attente %} <span class="rs-badge" title="Demandes d'ami en attente">{{ reseau_demandes_en_attente }}</span>{% endif %}</a>
+                    </li>
                     {% if user.is_recruteur %}
                         <li class="nav-item"><a class="nav-link" href="{% url 'offres:creer' %}">Publier une offre</a></li>
                     {% endif %}

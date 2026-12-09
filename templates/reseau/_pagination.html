@@ -1,0 +1,8 @@
+{% comment %} Variables : page (objet Page), extra (ex. "&onglet=decouvrir"). {% endcomment %}
+{% if page.has_other_pages %}
+  <nav class="d-flex justify-content-center gap-2 my-3" aria-label="Pagination">
+    {% if page.has_previous %}<a class="rs-btn" href="?page={{ page.previous_page_number }}{{ extra }}">← Plus récentes</a>{% endif %}
+    <span class="small text-muted align-self-center">Page {{ page.number }} / {{ page.paginator.num_pages }}</span>
+    {% if page.has_next %}<a class="rs-btn" href="?page={{ page.next_page_number }}{{ extra }}">Plus anciennes →</a>{% endif %}
+  </nav>
+{% endif %}

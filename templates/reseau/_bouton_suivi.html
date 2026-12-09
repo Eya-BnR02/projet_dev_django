@@ -1,0 +1,14 @@
+{% comment %}
+  Suivre / ne plus suivre une entreprise.
+  Variables : e (RecruteurProfile), suivie (bool), suite (page où revenir).
+{% endcomment %}
+{% if peut_agir and e.user_id != user.pk %}
+  <form method="post" action="{% url 'reseau:suivre' e.pk %}">
+    {% csrf_token %}<input type="hidden" name="next" value="{{ suite }}">
+    {% if suivie %}
+      <button class="rs-btn rs-btn-ok" type="submit" title="Cliquez pour ne plus suivre">✓ Suivie</button>
+    {% else %}
+      <button class="rs-btn rs-btn-solid" type="submit">+ Suivre</button>
+    {% endif %}
+  </form>
+{% endif %}

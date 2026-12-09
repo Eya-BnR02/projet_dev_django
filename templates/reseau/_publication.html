@@ -1,0 +1,88 @@
+{% load reseau_tags %}
+{% comment %}
+  Une publication.
+  Variables : p (publication annotée : nb_likes, nb_commentaires, a_aime, apercu_commentaires),
+              detail (True sur la page de la publication), peut_agir.
+{% endcomment %}
+{% url 'reseau:fil' as url_fil %}
+<article class="ri-card rs-post" id="pub-{{ p.pk }}" data-rs-post>
+  <header class="rs-post-head">
+    <a class="ri-avatar rs-avatar" href="{% url 'reseau:profil' p.auteur.username %}" aria-label="{{ p.auteur|nom_membre }}">{{ p.auteur|initiales }}</a>
+    <div class="rs-post-id">
+      <a class="rs-author" href="{% url 'reseau:profil' p.auteur.username %}">{{ p.auteur|nom_membre }}</a>
+      <div class="small text-muted">
+        {% if p.auteur.is_recruteur %}Recruteur{% if p.auteur.recruteur_profile.entreprise %} · {{ p.auteur.recruteur_profile.entreprise }}{% endif %}{% else %}Candidat{% endif %}
+        · <a class="text-muted text-decoration-none" href="{{ p.get_absolute_url }}" title="{{ p.cree_le|date:'d/m/Y H:i' }}">{{ p.cree_le|depuis }}</a>
+      </div>
+    </div>
+    {% if p.auteur_id == user.pk or user.is_admin %}
+      <form class="rs-post-menu" method="post" action="{% url 'reseau:supprimer_publication' p.pk %}" data-confirm="Supprimer cette publication ?">
+        {% csrf_token %}<input type="hidden" name="next" value="{% if detail %}{{ url_fil }}{% else %}{{ request.get_full_path }}{% endif %}">
+        <button class="rs-trash" type="submit" title="Supprimer la publication">🗑 Supprimer</button>
+      </form>
+    {% endif %}
+  </header>
+
+  {% if p.contenu %}<div class="rs-body">{{ p.contenu|linebreaksbr }}</div>{% endif %}
+  {% if p.image %}<img class="rs-img" src="{{ p.image.url }}" alt="Image jointe à la publication de {{ p.auteur|nom_membre }}" loading="lazy">{% endif %}
+
+  {% if p.offre %}
+    <a class="rs-offre" href="{{ p.offre.get_absolute_url }}">
+      <span aria-hidden="true">💼</span>
+      <span>
+        <span class="t">{{ p.offre.titre }}</span><br>
+        <span class="small text-muted">{{ p.offre.get_type_contrat_display }}{% if p.offre.localisation %} · {{ p.offre.localisation }}{% endif %}</span>
+      </span>
+      <span class="go">Voir l'offre →</span>
+    </a>
+  {% endif %}
+
+  {% with amis_tags=p.identifies.all %}
+    {% if amis_tags %}
+      <div class="rs-tags">avec
+        {% for a in amis_tags %}<a href="{% url 'reseau:profil' a.username %}">{{ a|nom_membre }}</a>{% if not forloop.last %}, {% endif %}{% endfor %}
+      </div>
+    {% endif %}
+  {% endwith %}
+
+  <div class="rs-stats">
+    <span data-rs-likes{% if not p.nb_likes %} hidden{% endif %}>{{ p.nb_likes }} j'aime</span>
+    {% if p.nb_commentaires %}<a class="text-muted text-decoration-none" href="{{ p.get_absolute_url }}#commentaires">{{ p.nb_commentaires }} commentaire{{ p.nb_commentaires|pluralize }}</a>{% endif %}
+  </div>
+
+  <div class="rs-actions">
+    {% if peut_agir %}
+      <form method="post" action="{% url 'reseau:aimer' p.pk %}" data-rs-like>
+        {% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}">
+        <button class="rs-action{% if p.a_aime %} is-on{% endif %}" type="submit" aria-pressed="{% if p.a_aime %}true{% else %}false{% endif %}">
+          <span class="rs-ico" aria-hidden="true">{% if p.a_aime %}♥{% else %}♡{% endif %}</span><span class="rs-label">{% if p.a_aime %}Vous aimez{% else %}J'aime{% endif %}</span>
+        </button>
+      </form>
+      <a class="rs-action" href="{{ p.get_absolute_url }}#commentaires" data-rs-focus="rs-c-{{ p.pk }}"><span class="rs-ico" aria-hidden="true">💬</span><span>Commenter</span></a>
+    {% endif %}
+    {% if not detail %}<a class="rs-action ms-auto" href="{{ p.get_absolute_url }}">Ouvrir</a>{% endif %}
+  </div>
+
+  <div class="rs-comments" id="commentaires">
+    {% if detail %}
+      {% for c in commentaires %}{% include "reseau/_commentaire.html" with c=c suite=request.get_full_path %}{% empty %}
+        <p class="small text-muted mb-0">Aucun commentaire pour l'instant.</p>
+      {% endfor %}
+    {% else %}
+      {% if p.nb_commentaires > p.apercu_commentaires|length %}
+        <a class="small text-decoration-none" href="{{ p.get_absolute_url }}#commentaires">Voir les {{ p.nb_commentaires }} commentaires</a>
+      {% endif %}
+      {% for c in p.apercu_commentaires %}{% include "reseau/_commentaire.html" with c=c suite=request.get_full_path %}{% endfor %}
+    {% endif %}
+  </div>
+
+  {% if peut_agir %}
+    <form class="rs-comment-form" method="post" action="{% url 'reseau:commenter' p.pk %}">
+      {% csrf_token %}
+      {% if not detail %}<input type="hidden" name="next" value="{{ request.get_full_path }}">{% endif %}
+      <input type="text" class="form-control form-control-sm" id="rs-c-{{ p.pk }}" name="contenu" maxlength="1000" autocomplete="off" required
+             placeholder="Écrire un commentaire… (@ami)" title="Tapez @identifiant pour identifier un ami" aria-label="Votre commentaire">
+      <button class="rs-btn rs-btn-solid" type="submit">Publier</button>
+    </form>
+  {% endif %}
+</article>

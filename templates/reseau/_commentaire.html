@@ -1,0 +1,16 @@
+{% load reseau_tags %}
+{% comment %} Variables : c (Commentaire), suite (page où revenir après suppression). {% endcomment %}
+<div class="rs-comment" id="commentaire-{{ c.pk }}">
+  <a class="ri-avatar rs-avatar rs-avatar-sm" href="{% url 'reseau:profil' c.auteur.username %}" aria-label="{{ c.auteur|nom_membre }}">{{ c.auteur|initiales }}</a>
+  <div class="rs-bubble">
+    <a class="who" href="{% url 'reseau:profil' c.auteur.username %}">{{ c.auteur|nom_membre }}</a>
+    <span class="when">{{ c.cree_le|depuis }}</span>
+    <div>{{ c|avec_mentions }}</div>
+  </div>
+  {% if c.auteur_id == user.pk or c.publication.auteur_id == user.pk or user.is_admin %}
+    <form method="post" action="{% url 'reseau:supprimer_commentaire' c.pk %}" data-confirm="Supprimer ce commentaire ?" class="ms-auto">
+      {% csrf_token %}<input type="hidden" name="next" value="{{ suite }}">
+      <button class="rs-trash" type="submit" title="Supprimer ce commentaire" aria-label="Supprimer ce commentaire">✕</button>
+    </form>
+  {% endif %}
+</div>

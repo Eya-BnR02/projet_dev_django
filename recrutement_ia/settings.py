@@ -51,6 +51,7 @@ INSTALLED_APPS = [
     "dashboard",    # Amine : tableau de bord administrateur
     "notifications",  # Eya : notifications
     "entretiens",   # Eya (calendrier) + Dhia (visioconférence)
+    "reseau",       # Sharaf : réseau social (publications, amis, suivi d'entreprises)
 ]
 
 MIDDLEWARE = [
@@ -76,6 +77,7 @@ TEMPLATES = [
                 "django.contrib.auth.context_processors.auth",
                 "django.contrib.messages.context_processors.messages",
                 "notifications.context_processors.notifications",
+                "reseau.context_processors.reseau",
             ],
         },
     },

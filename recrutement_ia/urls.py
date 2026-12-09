@@ -18,6 +18,7 @@ urlpatterns = [
     path("gestion/", include("dashboard.urls")),
     path("notifications/", include("notifications.urls")),
     path("entretiens/", include("entretiens.urls")),
+    path("reseau/", include("reseau.urls")),
 ]
 
 if settings.DEBUG:

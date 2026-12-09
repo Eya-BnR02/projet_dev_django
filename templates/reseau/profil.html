@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+{% load static reseau_tags %}
+{% block title %}{{ membre|nom_membre }} — RecrutIA{% endblock %}
+
+{% block content %}
+<div class="row g-3">
+  <aside class="col-lg-3 order-2 order-lg-1">
+    {% if membre.pk == user.pk %}{% include "reseau/_menu.html" with actif="profil" stats=None %}
+    {% else %}{% include "reseau/_menu.html" with actif="" stats=None %}{% endif %}
+  </aside>
+
+  <main class="col-lg-9 order-1 order-lg-2">
+    <section class="ri-card rs-profile">
+      <div class="rs-cover"></div>
+      <div class="rs-profile-body">
+        <div class="d-flex flex-wrap align-items-end justify-content-between gap-3">
+          <span class="ri-avatar rs-avatar rs-avatar-lg" aria-hidden="true">{{ membre|initiales }}</span>
+          <div class="rs-profile-actions pb-1">
+            {% if membre.pk == user.pk %}
+              <a class="rs-btn" href="{% url 'accounts:mon_profil' %}">Modifier mon profil</a>
+            {% elif cible_membre %}
+              {% include "reseau/_bouton_ami.html" with m=membre etat=etat amitie_pk=amitie.pk suite=request.get_full_path %}
+              {% if entreprise %}{% include "reseau/_bouton_suivi.html" with e=entreprise suivie=suivie suite=request.get_full_path %}{% endif %}
+            {% endif %}
+          </div>
+        </div>
+
+        <h1 class="h3 mt-3 mb-0">{{ membre|nom_membre }}</h1>
+        <div class="text-muted">
+          {% if membre.is_recruteur %}Recruteur{% if entreprise.entreprise %} · {{ entreprise.entreprise }}{% endif %}
+          {% elif membre.is_candidat %}Candidat{% else %}Administrateur{% endif %}
+          · @{{ membre.username }}
+        </div>
+        {% if etat == "ami" %}<span class="ri-pill ri-pill-confirme mt-2">Dans vos amis</span>{% endif %}
+
+        <div class="row g-0 text-center mt-3 pt-3 border-top" style="max-width: 420px;">
+          <div class="col rs-stat"><b>{{ stats.nb_amis }}</b><span>ami{{ stats.nb_amis|pluralize }}</span></div>
+          <div class="col rs-stat"><b>{{ stats.nb_publications }}</b><span>publication{{ stats.nb_publications|pluralize }}</span></div>
+          <div class="col rs-stat">
+            {% if stats.nb_abonnes is not None %}<b>{{ stats.nb_abonnes }}</b><span>abonné{{ stats.nb_abonnes|pluralize }}</span>
+            {% else %}<b>{{ stats.nb_suivies }}</b><span>entreprise{{ stats.nb_suivies|pluralize }} suivie{{ stats.nb_suivies|pluralize }}</span>{% endif %}
+          </div>
+        </div>
+
+        {% if entreprise %}
+          <div class="mt-3">
+            {% if entreprise.secteur %}<div><strong>Secteur :</strong> {{ entreprise.secteur }}</div>{% endif %}
+            {% if entreprise.site_web %}<div><strong>Site web :</strong> <a href="{{ entreprise.site_web }}" target="_blank" rel="noopener noreferrer nofollow">{{ entreprise.site_web }}</a></div>{% endif %}
+            {% if entreprise.description %}<p class="mt-2 mb-0">{{ entreprise.description|linebreaksbr }}</p>{% endif %}
+          </div>
+        {% elif candidat %}
+          <div class="mt-3">
+            {% if candidat.bio %}<p class="mb-2">{{ candidat.bio|linebreaksbr }}</p>{% endif %}
+            {% if candidat.formation %}<div><strong>Formation :</strong> {{ candidat.formation }}</div>{% endif %}
+            {% if candidat.liste_competences %}
+              <div class="mt-2 d-flex flex-wrap gap-1">{% for c in candidat.liste_competences %}<span class="ri-pill ri-pill-termine">{{ c }}</span>{% endfor %}</div>
+            {% endif %}
+          </div>
+        {% endif %}
+      </div>
+    </section>
+
+    {% if offres %}
+      <section class="ri-card rs-side">
+        <h2>Offres ouvertes</h2>
+        {% for o in offres %}
+          <a class="rs-offre mb-2" href="{{ o.get_absolute_url }}">
+            <span aria-hidden="true">💼</span>
+            <span><span class="t">{{ o.titre }}</span><br><span class="small text-muted">{{ o.get_type_contrat_display }}{% if o.localisation %} · {{ o.localisation }}{% endif %}</span></span>
+            <span class="go">Voir →</span>
+          </a>
+        {% endfor %}
+      </section>
+    {% endif %}
+
+    <h2 class="h5 mb-3">Publications</h2>
+    {% for p in publications %}
+      {% include "reseau/_publication.html" with p=p %}
+    {% empty %}
+      <div class="ri-card rs-empty"><div class="big" aria-hidden="true">📭</div>
+        <p class="mb-0">{% if membre.pk == user.pk %}Vous n'avez pas encore publié. <a href="{% url 'reseau:fil' %}">Écrivez votre première publication</a>.{% else %}Aucune publication pour l'instant.{% endif %}</p>
+      </div>
+    {% endfor %}
+    {% include "reseau/_pagination.html" with page=page extra="" %}
+  </main>
+</div>
+{% endblock %}
+
+{% block extra_js %}<script src="{% static 'js/reseau.js' %}" defer></script>{% endblock %}

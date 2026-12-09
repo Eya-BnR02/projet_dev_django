@@ -10,6 +10,7 @@
                 <span class="ri-pill ri-pill-confirme">{{ user.get_user_type_display|default:"Compte" }}</span>
                 {% if user.is_recruteur %}<span class="text-muted ms-1">{{ user.recruteur_profile.entreprise }}</span>{% endif %}
             </div>
+            {% if not user.is_admin %}<a href="{% url 'reseau:profil' user.username %}" class="btn btn-outline-primary btn-sm">🌐 Mon profil public</a>{% endif %}
             <a href="{% url 'accounts:modifier_profil' %}" class="btn btn-primary btn-sm">✏️ Modifier</a>
         </div>
         <hr>
