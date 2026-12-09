@@ -1,0 +1,34 @@
+{% load reseau_tags %}
+{% comment %}
+  Bouton d'amitié selon la relation.
+  Variables : m (le membre), etat (soi / ami / envoyee / recue / aucune), amitie_pk, suite (page où revenir).
+{% endcomment %}
+{% if peut_agir and m.pk != user.pk %}
+  {% if etat == "aucune" %}
+    <form method="post" action="{% url 'reseau:ami_demander' m.username %}">
+      {% csrf_token %}<input type="hidden" name="next" value="{{ suite }}">
+      <button class="rs-btn rs-btn-solid" type="submit">+ Ajouter</button>
+    </form>
+  {% elif etat == "envoyee" %}
+    <form method="post" action="{% url 'reseau:ami_retirer' amitie_pk %}">
+      {% csrf_token %}<input type="hidden" name="next" value="{{ suite }}">
+      <button class="rs-btn rs-btn-quiet" type="submit" title="Annuler la demande">Demande envoyée · Annuler</button>
+    </form>
+  {% elif etat == "recue" %}
+    <div class="d-flex gap-2 flex-wrap">
+      <form method="post" action="{% url 'reseau:ami_accepter' amitie_pk %}">
+        {% csrf_token %}<input type="hidden" name="next" value="{{ suite }}">
+        <button class="rs-btn rs-btn-solid" type="submit">Accepter</button>
+      </form>
+      <form method="post" action="{% url 'reseau:ami_retirer' amitie_pk %}">
+        {% csrf_token %}<input type="hidden" name="next" value="{{ suite }}">
+        <button class="rs-btn rs-btn-quiet" type="submit">Refuser</button>
+      </form>
+    </div>
+  {% elif etat == "ami" %}
+    <form method="post" action="{% url 'reseau:ami_retirer' amitie_pk %}" data-confirm="Retirer {{ m|nom_membre }} de vos amis ?">
+      {% csrf_token %}<input type="hidden" name="next" value="{{ suite }}">
+      <button class="rs-btn rs-btn-ok" type="submit" title="Cliquez pour retirer cet ami">✓ Amis</button>
+    </form>
+  {% endif %}
+{% endif %}

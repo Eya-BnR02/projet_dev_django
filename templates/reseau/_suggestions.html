@@ -1,0 +1,33 @@
+{% load reseau_tags %}
+{% comment %} Colonne de droite : entreprises à suivre et personnes à ajouter. {% endcomment %}
+{% if suggestions_entreprises %}
+  <div class="ri-card rs-side">
+    <h2>Entreprises à suivre</h2>
+    {% for e in suggestions_entreprises %}
+      <div class="rs-mini">
+        <a class="ri-avatar rs-avatar rs-avatar-sm" href="{% url 'reseau:profil' e.user.username %}" aria-label="{{ e.entreprise }}">{{ e.entreprise|slice:":2" }}</a>
+        <div class="min-w-0">
+          <a class="n" href="{% url 'reseau:profil' e.user.username %}">{{ e.entreprise }}</a>
+          <div class="s">{% if e.secteur %}{{ e.secteur }} · {% endif %}{{ e.nb_abonnes }} abonné{{ e.nb_abonnes|pluralize }}</div>
+        </div>
+        {% include "reseau/_bouton_suivi.html" with e=e suivie=False suite=request.get_full_path %}
+      </div>
+    {% endfor %}
+    <a class="small d-block mt-2 text-decoration-none" href="{% url 'reseau:explorer' %}">Voir plus →</a>
+  </div>
+{% endif %}
+{% if suggestions_personnes %}
+  <div class="ri-card rs-side">
+    <h2>Personnes que vous connaissez peut-être</h2>
+    {% for m in suggestions_personnes %}
+      <div class="rs-mini">
+        <a class="ri-avatar rs-avatar rs-avatar-sm" href="{% url 'reseau:profil' m.username %}" aria-label="{{ m|nom_membre }}">{{ m|initiales }}</a>
+        <div class="min-w-0">
+          <a class="n" href="{% url 'reseau:profil' m.username %}">{{ m|nom_membre }}</a>
+          <div class="s">{% if m.is_recruteur %}Recruteur{% else %}Candidat{% endif %}</div>
+        </div>
+        {% include "reseau/_bouton_ami.html" with m=m etat="aucune" suite=request.get_full_path %}
+      </div>
+    {% endfor %}
+  </div>
+{% endif %}

@@ -1,0 +1,28 @@
+{% load reseau_tags %}
+{% comment %} Colonne de gauche. Variables : actif (fil / amis / explorer / profil), stats (facultatif). {% endcomment %}
+<div class="ri-card rs-side">
+  <div class="d-flex align-items-center gap-3 mb-2">
+    <a class="ri-avatar rs-avatar" href="{% url 'reseau:profil' user.username %}" aria-label="Mon profil">{{ user|initiales }}</a>
+    <div class="min-w-0">
+      <a class="fw-bold text-decoration-none text-body" href="{% url 'reseau:profil' user.username %}">{{ user|nom_membre }}</a>
+      <div class="small text-muted">{% if user.is_recruteur %}Recruteur{% elif user.is_candidat %}Candidat{% else %}Administrateur{% endif %}</div>
+    </div>
+  </div>
+  {% if stats %}
+    <div class="row g-0 text-center border-top pt-2 mt-2">
+      <div class="col rs-stat"><b>{{ stats.nb_amis }}</b><span>ami{{ stats.nb_amis|pluralize }}</span></div>
+      <div class="col rs-stat"><b>{{ stats.nb_publications }}</b><span>publication{{ stats.nb_publications|pluralize }}</span></div>
+      <div class="col rs-stat">
+        {% if stats.nb_abonnes is not None %}<b>{{ stats.nb_abonnes }}</b><span>abonné{{ stats.nb_abonnes|pluralize }}</span>
+        {% else %}<b>{{ stats.nb_suivies }}</b><span>suivie{{ stats.nb_suivies|pluralize }}</span>{% endif %}
+      </div>
+    </div>
+  {% endif %}
+</div>
+<nav class="ri-card rs-side rs-nav" aria-label="Réseau">
+  <a href="{% url 'reseau:fil' %}"{% if actif == 'fil' %} class="is-active"{% endif %}>📰 Fil d'actualité</a>
+  <a href="{% url 'reseau:amis' %}"{% if actif == 'amis' %} class="is-active"{% endif %}>🤝 Mes amis
+    {% if reseau_demandes_en_attente %}<span class="rs-badge" title="Demandes en attente">{{ reseau_demandes_en_attente }}</span>{% endif %}</a>
+  <a href="{% url 'reseau:explorer' %}"{% if actif == 'explorer' %} class="is-active"{% endif %}>🔎 Explorer</a>
+  <a href="{% url 'reseau:profil' user.username %}"{% if actif == 'profil' %} class="is-active"{% endif %}>👤 Mon profil public</a>
+</nav>

@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% load static reseau_tags %}
+{% block title %}Publication de {{ p.auteur|nom_membre }} — RecrutIA{% endblock %}
+
+{% block content %}
+<div class="row g-3">
+  <aside class="col-lg-3 order-2 order-lg-1">{% include "reseau/_menu.html" with actif="fil" %}</aside>
+  <main class="col-lg-9 order-1 order-lg-2">
+    <a class="small text-decoration-none d-inline-block mb-2" href="{% url 'reseau:fil' %}">← Retour au fil</a>
+    {% include "reseau/_publication.html" with p=p detail=True %}
+  </main>
+</div>
+{% endblock %}
+
+{% block extra_js %}<script src="{% static 'js/reseau.js' %}" defer></script>{% endblock %}

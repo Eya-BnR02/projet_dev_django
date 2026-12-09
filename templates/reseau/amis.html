@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% load static reseau_tags %}
+{% block title %}Mes amis — RecrutIA{% endblock %}
+
+{% block content %}
+<div class="row g-3">
+  <aside class="col-lg-3 order-2 order-lg-1">{% include "reseau/_menu.html" with actif="amis" %}</aside>
+
+  <main class="col-lg-9 order-1 order-lg-2">
+    <h1 class="h4 mb-3">Mes amis</h1>
+    {% if not peut_agir %}<div class="alert alert-info small">Les comptes administrateur ne participent pas au réseau.</div>{% endif %}
+
+    {% if recues %}
+      <section class="ri-card rs-side" id="demandes">
+        <h2>Demandes reçues ({{ recues|length }})</h2>
+        {% for a in recues %}
+          <div class="rs-mini">
+            <a class="ri-avatar rs-avatar" href="{% url 'reseau:profil' a.demandeur.username %}" aria-label="{{ a.demandeur|nom_membre }}">{{ a.demandeur|initiales }}</a>
+            <div class="min-w-0">
+              <a class="n" href="{% url 'reseau:profil' a.demandeur.username %}">{{ a.demandeur|nom_membre }}</a>
+              <div class="s">{% if a.demandeur.is_recruteur %}Recruteur{% if a.demandeur.recruteur_profile.entreprise %} · {{ a.demandeur.recruteur_profile.entreprise }}{% endif %}{% else %}Candidat{% endif %} · {{ a.cree_le|depuis }}</div>
+            </div>
+            <div class="ms-auto">{% include "reseau/_bouton_ami.html" with m=a.demandeur etat="recue" amitie_pk=a.pk suite=request.get_full_path %}</div>
+          </div>
+        {% endfor %}
+      </section>
+    {% endif %}
+
+    <section class="ri-card rs-side">
+      <h2>Mes amis ({{ mes_amis|length }})</h2>
+      {% for m in mes_amis %}
+        <div class="rs-mini">
+          <a class="ri-avatar rs-avatar" href="{% url 'reseau:profil' m.username %}" aria-label="{{ m|nom_membre }}">{{ m|initiales }}</a>
+          <div class="min-w-0">
+            <a class="n" href="{% url 'reseau:profil' m.username %}">{{ m|nom_membre }}</a>
+            <div class="s">{% if m.is_recruteur %}Recruteur{% if m.recruteur_profile.entreprise %} · {{ m.recruteur_profile.entreprise }}{% endif %}{% else %}Candidat{% endif %} · @{{ m.username }}</div>
+          </div>
+        </div>
+      {% empty %}
+        <div class="rs-empty"><div class="big" aria-hidden="true">🤝</div>
+          <p class="mb-2">Vous n'avez pas encore d'amis sur RecrutIA.</p>
+          <a class="rs-btn rs-btn-solid" href="{% url 'reseau:explorer' %}">Trouver des personnes</a>
+        </div>
+      {% endfor %}
+    </section>
+
+    {% if envoyees %}
+      <section class="ri-card rs-side">
+        <h2>Demandes envoyées ({{ envoyees|length }})</h2>
+        {% for a in envoyees %}
+          <div class="rs-mini">
+            <a class="ri-avatar rs-avatar rs-avatar-sm" href="{% url 'reseau:profil' a.destinataire.username %}" aria-label="{{ a.destinataire|nom_membre }}">{{ a.destinataire|initiales }}</a>
+            <div class="min-w-0">
+              <a class="n" href="{% url 'reseau:profil' a.destinataire.username %}">{{ a.destinataire|nom_membre }}</a>
+              <div class="s">envoyée {{ a.cree_le|depuis }}</div>
+            </div>
+            <div class="ms-auto">{% include "reseau/_bouton_ami.html" with m=a.destinataire etat="envoyee" amitie_pk=a.pk suite=request.get_full_path %}</div>
+          </div>
+        {% endfor %}
+      </section>
+    {% endif %}
+
+    {% if suggestions_personnes %}
+      <section class="ri-card rs-side">
+        <h2>Suggestions</h2>
+        {% for m in suggestions_personnes %}
+          <div class="rs-mini">
+            <a class="ri-avatar rs-avatar rs-avatar-sm" href="{% url 'reseau:profil' m.username %}" aria-label="{{ m|nom_membre }}">{{ m|initiales }}</a>
+            <div class="min-w-0"><a class="n" href="{% url 'reseau:profil' m.username %}">{{ m|nom_membre }}</a>
+              <div class="s">{% if m.is_recruteur %}Recruteur{% else %}Candidat{% endif %}</div></div>
+            <div class="ms-auto">{% include "reseau/_bouton_ami.html" with m=m etat="aucune" suite=request.get_full_path %}</div>
+          </div>
+        {% endfor %}
+      </section>
+    {% endif %}
+  </main>
+</div>
+{% endblock %}

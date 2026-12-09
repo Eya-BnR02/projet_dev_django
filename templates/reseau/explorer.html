@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% load static reseau_tags %}
+{% block title %}Explorer — RecrutIA{% endblock %}
+
+{% block content %}
+<div class="row g-3">
+  <aside class="col-lg-3 order-2 order-lg-1">{% include "reseau/_menu.html" with actif="explorer" %}</aside>
+
+  <main class="col-lg-9 order-1 order-lg-2">
+    <h1 class="h4 mb-3">Explorer le réseau</h1>
+    <form class="rs-search" method="get" role="search">
+      <input type="search" name="q" value="{{ q }}" maxlength="60" class="form-control" placeholder="Rechercher une entreprise, un secteur, une personne…" aria-label="Rechercher">
+      <button class="rs-btn rs-btn-solid px-4" type="submit">Rechercher</button>
+    </form>
+
+    <section class="ri-card rs-side">
+      <h2>Entreprises</h2>
+      {% for e in entreprises %}
+        <div class="rs-mini">
+          <a class="ri-avatar rs-avatar" href="{% url 'reseau:profil' e.user.username %}" aria-label="{{ e.entreprise }}">{{ e.entreprise|slice:":2" }}</a>
+          <div class="min-w-0">
+            <a class="n" href="{% url 'reseau:profil' e.user.username %}">{{ e.entreprise }}</a>
+            <div class="s">{% if e.secteur %}{{ e.secteur }} · {% endif %}{{ e.nb_abonnes }} abonné{{ e.nb_abonnes|pluralize }}</div>
+          </div>
+          <div class="ms-auto">{% include "reseau/_bouton_suivi.html" with e=e suivie=e.suivie suite=request.get_full_path %}</div>
+        </div>
+      {% empty %}
+        <p class="text-muted small mb-0">{% if q %}Aucune entreprise ne correspond à « {{ q }} ».{% else %}Aucune entreprise pour l'instant.{% endif %}</p>
+      {% endfor %}
+    </section>
+
+    <section class="ri-card rs-side">
+      <h2>Personnes</h2>
+      {% for m in personnes %}
+        <div class="rs-mini">
+          <a class="ri-avatar rs-avatar" href="{% url 'reseau:profil' m.username %}" aria-label="{{ m|nom_membre }}">{{ m|initiales }}</a>
+          <div class="min-w-0">
+            <a class="n" href="{% url 'reseau:profil' m.username %}">{{ m|nom_membre }}</a>
+            <div class="s">{% if m.is_recruteur %}Recruteur{% if m.recruteur_profile.entreprise %} · {{ m.recruteur_profile.entreprise }}{% endif %}{% else %}Candidat{% endif %} · @{{ m.username }}</div>
+          </div>
+          <div class="ms-auto">{% include "reseau/_bouton_ami.html" with m=m etat=m.etat amitie_pk=m.amitie_pk suite=request.get_full_path %}</div>
+        </div>
+      {% empty %}
+        <p class="text-muted small mb-0">{% if q %}Aucune personne ne correspond à « {{ q }} ».{% else %}Aucune autre personne pour l'instant.{% endif %}</p>
+      {% endfor %}
+    </section>
+  </main>
+</div>
+{% endblock %}

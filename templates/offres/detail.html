@@ -6,7 +6,7 @@
         <div>
             <h2>{{ offre.titre }}</h2>
             <p class="text-muted">
-                {{ offre.recruteur.recruteur_profile.entreprise }} · {{ offre.type_contrat }}
+                <a href="{% url 'reseau:profil' offre.recruteur.username %}" class="text-decoration-none">{{ offre.recruteur.recruteur_profile.entreprise }}</a> · {{ offre.type_contrat }}
                 {% if offre.localisation %} · {{ offre.localisation }}{% endif %}
             </p>
         </div>
